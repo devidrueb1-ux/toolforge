@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ToolForge – kostenlose Online-Tools für deinen Alltag.">
+  <meta name="theme-color" content="#090d18">
+  <title>ToolForge — Deine Tools. Ein Ort.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div><div class="grid-bg"></div>
+  <header class="header">
+    <a class="brand" href="#"><span class="brand-mark">✦</span> Tool<span>Forge</span><sup>4.0</sup></a>
+    <nav><a href="#tools">Tools</a><a href="#categories">Kategorien</a><a href="#about">Über uns</a><a href="#faq">FAQ</a></nav>
+    <div class="header-actions"><button class="icon-button" id="themeToggle" aria-label="Farbschema wechseln">☼</button><a class="button button-small" href="#tools">Jetzt starten <span>↗</span></a></div>
+    <button class="menu-button" id="menuToggle" aria-label="Menü öffnen">☰</button>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <div class="eyebrow"><i></i> DEIN DIGITALER WERKZEUGKASTEN</div>
+        <h1>Alles, was du brauchst.<br><em>Ein Ort. Unendlich Möglichkeiten.</em></h1>
+        <p>30 praktische Online-Werkzeuge für deinen Alltag. Schnell, übersichtlich und kostenlos – direkt im Browser.</p>
+        <div class="hero-actions"><a class="button button-primary" href="#tools">Tools entdecken <span>↗</span></a><a class="text-link" href="#about">Mehr erfahren <span>→</span></a></div>
+        <div class="hero-metrics"><div><strong>30</strong><small>Werkzeuge</small></div><div><strong>100%</strong><small>Kostenlos</small></div><div><strong>24/7</strong><small>Verfügbar</small></div></div>
+      </div>
+      <div class="hero-visual">
+        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+        <div class="dashboard">
+          <div class="dashboard-bar"><span class="window-dots"><i></i><i></i><i></i></span><small>TOOLFORGE / WORKSPACE</small><span class="live"><i></i> LIVE</span></div>
+          <div class="dashboard-body"><small class="muted-label">WILLKOMMEN BEI TOOLFORGE</small><h2>Was möchtest du heute erledigen?</h2>
+            <div class="dashboard-tiles"><div><b>✎</b><strong>Text-Tools</strong><small>Schreiben & bearbeiten</small></div><div><b>∑</b><strong>Rechner</strong><small>Schnell berechnen</small></div><div><b>⌘</b><strong>Generatoren</strong><small>Ideen erstellen</small></div><div><b>⚡</b><strong>Produktivität</strong><small>Mehr schaffen</small></div></div>
+          </div><div class="dashboard-foot"><span>●</span> Alle Systeme bereit</div>
+        </div>
+        <div class="float-chip chip-one">✦ Einfach. Schnell. Kostenlos.</div><div class="float-chip chip-two">⚡ Dein digitaler Werkzeugkasten</div>
+      </div>
+    </section>
+
+    <section class="trust wrap"><span>GEMACHT FÜR DEINEN ALLTAG</span><b>✦ Einfach</b><b>✦ Schnell</b><b>✦ Kostenlos</b><b>✦ Direkt im Browser</b></section>
+
+    <section class="section wrap" id="tools">
+      <div class="section-heading"><span class="eyebrow">DER WERKZEUGKASTEN</span><h2>Finde dein <em>perfektes Tool.</em></h2><p>Durchsuche alle Werkzeuge oder filtere nach deiner Kategorie.</p></div>
+      <div class="toolbar">
+        <label class="search-box"><span>⌕</span><input id="toolSearch" type="search" placeholder="Welches Tool suchst du?" autocomplete="off"><button id="clearSearch" aria-label="Suche löschen">×</button></label>
+        <select id="sortTools" aria-label="Sortieren"><option value="default">Sortierung: Standard</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="favorites">Favoriten zuerst</option></select>
+      </div>
+      <div class="filters" id="toolFilters">
+        <button class="active" data-filter="all">Alle <span>30</span></button>
+        <button data-filter="Produktivität">Produktivität</button><button data-filter="Text">Text</button><button data-filter="Mathe">Mathe</button><button data-filter="Entwickler">Entwickler</button><button data-filter="Design">Design</button><button data-filter="Sicherheit">Sicherheit</button>
+        <button class="favorites-filter" id="favoritesOnly">♡ Favoriten</button>
+      </div>
+      <div class="results-line"><span id="visibleToolCount">30 Werkzeuge</span><span>Wähle ein Tool, um es zu öffnen</span></div>
+      <div class="tools-grid" id="toolsGrid"></div>
+      <div class="empty-state" id="noResults" hidden><div>⌕</div><h3>Keine passenden Tools gefunden</h3><p>Ändere deinen Suchbegriff oder setze die Filter zurück.</p><button class="button button-primary" id="resetFilters">Filter zurücksetzen</button></div>
+    </section>
+
+    <section class="section wrap" id="categories">
+      <div class="section-heading"><span class="eyebrow">GUT SORTIERT</span><h2>Alles in der richtigen <em>Kategorie.</em></h2></div>
+      <div class="category-grid">
+        <button class="category-card" data-category="Produktivität"><span>⚡</span><b>Produktivität</b><small>Planen & organisieren</small></button>
+        <button class="category-card" data-category="Text"><span>✎</span><b>Text-Werkzeuge</b><small>Schreiben & bearbeiten</small></button>
+        <button class="category-card" data-category="Mathe"><span>∑</span><b>Mathematik</b><small>Rechnen & umwandeln</small></button>
+        <button class="category-card" data-category="Entwickler"><span>{ }</span><b>Entwickler</b><small>Code & Daten</small></button>
+        <button class="category-card" data-category="Design"><span>◈</span><b>Design</b><small>Farben & Gestaltung</small></button>
+        <button class="category-card" data-category="Sicherheit"><span>♙</span><b>Sicherheit</b><small>Schützen & erzeugen</small></button>
+      </div>
+    </section>
+
+    <section class="section wrap" id="about">
+      <div class="section-heading"><span class="eyebrow">WARUM TOOLFORGE?</span><h2>Weniger Aufwand. <em>Mehr Möglichkeiten.</em></h2><p>Ein praktischer Ort für kleine Aufgaben, die schnell erledigt werden müssen.</p></div>
+      <div class="feature-grid"><article><span>⚡</span><h3>Sofort startklar</h3><p>Öffnen, eingeben und loslegen. Ohne komplizierte Einrichtung.</p></article><article><span>♡</span><h3>Kostenlos nutzbar</h3><p>Alle Werkzeuge sind kostenlos zugänglich – ohne Bezahlschranken.</p></article><article><span>✦</span><h3>Einfach bedienbar</h3><p>Übersichtliche Oberflächen, die sich auf das Wesentliche konzentrieren.</p></article></div>
+    </section>
+
+    <section class="section wrap" id="faq">
+      <div class="section-heading"><span class="eyebrow">GUT ZU WISSEN</span><h2>Häufige <em>Fragen.</em></h2></div>
+      <div class="faq-list"><details><summary>Ist ToolForge kostenlos?</summary><p>Ja. Die hier bereitgestellten Werkzeuge sind kostenlos nutzbar.</p></details><details><summary>Muss ich etwas installieren?</summary><p>Nein. ToolForge läuft direkt im Browser.</p></details><details><summary>Werden meine Eingaben gespeichert?</summary><p>Die meisten Berechnungen laufen direkt in deinem Browser. Notizen und Aufgaben können lokal in deinem Browser gespeichert werden. Gib keine vertraulichen Daten ein.</p></details><details><summary>Funktioniert ToolForge auf dem Handy?</summary><p>Ja, die Oberfläche passt sich an kleinere Bildschirme an.</p></details></div>
+    </section>
+    <section class="cta-section wrap"><div><span class="eyebrow">BEREIT?</span><h2>Dein nächstes Projekt beginnt <em>hier.</em></h2><p>Entdecke die Werkzeuge und mach dir den Alltag leichter.</p><a class="button button-primary" href="#tools">Jetzt Tools entdecken ↗</a></div></section>
+  </main>
+
+  <footer class="footer"><div class="footer-main wrap"><a class="brand" href="#"><span class="brand-mark">✦</span> Tool<span>Forge</span></a><p>Deine Tools. Ein Ort. Unendlich Möglichkeiten.</p><div><a href="#tools">Tools</a><a href="#about">Über uns</a><a href="#faq">FAQ</a></div></div><div class="footer-bottom wrap">© <span id="currentYear"></span> ToolForge <span>Mit ✦ für deinen Alltag gemacht.</span></div></footer>
+
+  <div class="modal-backdrop" id="toolModal" aria-hidden="true"><section class="tool-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><span class="eyebrow">TOOLFORGE WORKSPACE</span><h2 id="modalTitle">Werkzeug</h2><p id="modalDescription"></p></div><button id="closeModal" class="close-button" aria-label="Schließen">×</button></div><div id="modalContent"></div></section></div>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div><button id="backToTop" aria-label="Nach oben">↑</button>
+</body></html>
