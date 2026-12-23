@@ -1,11 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#090914">
-  <meta name="description" content="ToolForge – Deine Sammlung kostenloser Online-Tools. Schnell, einfach und direkt im Browser.">
-  <title>ToolForge – Alle Tools. Ein Ort.</title>
+  <meta name="theme-color" content="#090d18">
+  <meta name="description" content="ToolForge – Die digitale Lern- und Arbeitsplattform für Schüler, Lehrer und kreative Köpfe.">
+  <title>ToolForge – Learn. Create. Achieve.</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,449 +17,682 @@
 </head>
 
 <body>
-  <div class="background-effects" aria-hidden="true">
-    <div class="glow glow-one"></div>
-    <div class="glow glow-two"></div>
-    <div class="glow glow-three"></div>
-    <div class="grid-overlay"></div>
+  <div class="app-background" aria-hidden="true">
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <div class="ambient ambient-three"></div>
+    <div class="background-grid"></div>
   </div>
 
-  <!-- NAVIGATION -->
-  <header class="header" id="top">
-    <a href="#top" class="brand" aria-label="ToolForge Startseite">
-      <span class="brand-icon">✦</span>
-      <span>Tool<span class="brand-accent">Forge</span></span>
-      <span class="brand-version">2.0</span>
-    </a>
+  <div class="app-shell">
 
-    <nav class="main-nav" id="mainNav">
-      <a href="#tools">Tools</a>
-      <a href="#categories">Kategorien</a>
-      <a href="#features">Vorteile</a>
-      <a href="#faq">FAQ</a>
-    </nav>
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <a href="#dashboard" class="brand">
+        <span class="brand-symbol">✦</span>
+        <span class="brand-name">Tool<span>Forge</span></span>
+        <span class="brand-beta">NEW</span>
+      </a>
 
-    <div class="header-actions">
-      <button class="theme-toggle" id="themeToggle" aria-label="Farbschema wechseln" title="Design wechseln">☼</button>
-      <a href="#tools" class="header-cta">Tools entdecken <span>↗</span></a>
-      <button class="menu-button" id="menuToggle" aria-label="Menü öffnen" aria-expanded="false">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </header>
+      <div class="sidebar-section">
+        <span class="sidebar-label">WORKSPACE</span>
 
-  <main>
-    <!-- HERO -->
-    <section class="hero wrap">
-      <div class="hero-content">
-        <div class="hero-badge">
-          <span class="status-dot"></span>
-          DEINE DIGITALE TOOL-SAMMLUNG
-        </div>
-
-        <h1>
-          Alles, was du brauchst.
-          <span class="gradient-text">Ein Ort. Unendlich Möglichkeiten.</span>
-        </h1>
-
-        <p class="hero-description">
-          Entdecke praktische Online-Tools für deinen Alltag.
-          Kostenlos, schnell und ohne komplizierte Installation.
-        </p>
-
-        <div class="hero-buttons">
-          <a href="#tools" class="button button-primary">
-            <span>Tools entdecken</span>
-            <span class="button-arrow">↗</span>
+        <nav class="sidebar-nav">
+          <a href="#dashboard" class="nav-link active" data-page="dashboard">
+            <span class="nav-icon">⌂</span>
+            <span>Dashboard</span>
           </a>
-          <a href="#categories" class="button button-secondary">
-            Kategorien ansehen
+
+          <a href="#ai" class="nav-link" data-page="ai">
+            <span class="nav-icon">✦</span>
+            <span>KI-Assistent</span>
+            <span class="nav-tag">AI</span>
           </a>
-        </div>
 
-        <div class="hero-stats">
-          <div class="stat">
-            <strong id="heroToolCount">30+</strong>
-            <span>Tools</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat">
-            <strong>100%</strong>
-            <span>Kostenlos</span>
-          </div>
-          <div class="stat-divider"></div>
-          <div class="stat">
-            <strong>24/7</strong>
-            <span>Verfügbar</span>
-          </div>
-        </div>
+          <a href="#learning" class="nav-link" data-page="learning">
+            <span class="nav-icon">▤</span>
+            <span>Lernstudio</span>
+          </a>
+
+          <a href="#teacher" class="nav-link" data-page="teacher">
+            <span class="nav-icon">▧</span>
+            <span>Lehrer-Studio</span>
+          </a>
+
+          <a href="#creator" class="nav-link" data-page="creator">
+            <span class="nav-icon">◇</span>
+            <span>Creator Studio</span>
+          </a>
+
+          <a href="#tools" class="nav-link" data-page="tools">
+            <span class="nav-icon">▦</span>
+            <span>Alle Tools</span>
+          </a>
+        </nav>
       </div>
 
-      <!-- ANIMIERTE TOOL-VORSCHAU -->
-      <div class="hero-visual">
-        <div class="visual-orbit orbit-a"></div>
-        <div class="visual-orbit orbit-b"></div>
+      <div class="sidebar-section">
+        <span class="sidebar-label">PERSÖNLICH</span>
 
-        <div class="floating-label floating-label-top">
-          <span class="label-icon purple">✦</span>
-          <span>Alles an einem Ort</span>
+        <nav class="sidebar-nav">
+          <a href="#projects" class="nav-link" data-page="projects">
+            <span class="nav-icon">▣</span>
+            <span>Meine Projekte</span>
+          </a>
+
+          <a href="#favorites" class="nav-link" data-page="favorites">
+            <span class="nav-icon">♡</span>
+            <span>Favoriten</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-promo">
+          <div class="promo-icon">✦</div>
+          <strong>Mehr erreichen.</strong>
+          <p>Dein Arbeitsplatz für Lernen, Wissen und Kreativität.</p>
+          <span class="promo-status"><i></i> ToolForge Workspace</span>
         </div>
 
-        <div class="preview-window">
-          <div class="preview-topbar">
-            <div class="window-controls">
-              <i></i><i></i><i></i>
+        <button class="sidebar-theme" id="themeToggle">
+          <span>☼</span>
+          <span>Design wechseln</span>
+          <span class="theme-shortcut">DARK</span>
+        </button>
+
+        <div class="sidebar-footer">
+          <span class="footer-logo">✦</span>
+          <span>ToolForge</span>
+          <span class="footer-version">1.0</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <main class="main-area">
+
+      <!-- TOPBAR -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu" id="menuToggle" aria-label="Menü öffnen">☰</button>
+
+          <div class="breadcrumb">
+            <span>Workspace</span>
+            <span class="breadcrumb-divider">/</span>
+            <strong>Dashboard</strong>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="system-status">
+            <span class="status-indicator"></span>
+            System bereit
+          </div>
+
+          <button class="icon-button" id="helpButton" aria-label="Hilfe">?</button>
+
+          <button class="profile-button" id="profileButton">
+            <span class="profile-avatar">TF</span>
+            <span class="profile-name">Mein Workspace</span>
+            <span class="profile-chevron">⌄</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD PAGE -->
+      <section class="page active" id="page-dashboard" data-page-content="dashboard">
+
+        <section class="welcome-section">
+          <div class="welcome-copy">
+            <div class="eyebrow">
+              <span class="eyebrow-line"></span>
+              DEIN DIGITALER WORKSPACE
             </div>
-            <span>TOOLFORGE / DASHBOARD</span>
-            <span class="preview-live"><i></i> ONLINE</span>
-          </div>
 
-          <div class="preview-content">
-            <div class="preview-welcome">
-              <span>WILLKOMMEN BEI TOOLFORGE</span>
-              <h2>Was möchtest du heute machen?</h2>
-            </div>
+            <h1>Alles beginnt mit<br><span class="gradient-text">einer guten Idee.</span></h1>
 
-            <div class="preview-grid">
-              <div class="preview-tile tile-purple">
-                <span class="tile-icon">⌨</span>
-                <strong>Text-Tools</strong>
-                <small>Texte bearbeiten</small>
-              </div>
-              <div class="preview-tile tile-cyan">
-                <span class="tile-icon">▦</span>
-                <strong>Rechner</strong>
-                <small>Schnell berechnen</small>
-              </div>
-              <div class="preview-tile tile-orange">
-                <span class="tile-icon">◈</span>
-                <strong>Generatoren</strong>
-                <small>Ideen erstellen</small>
-              </div>
-              <div class="preview-tile tile-pink">
-                <span class="tile-icon">✧</span>
-                <strong>Kreativ-Tools</strong>
-                <small>Neues gestalten</small>
-              </div>
-            </div>
+            <p>
+              Lerne smarter, erschaffe Neues und bring deine Projekte
+              auf das nächste Level.
+            </p>
 
-            <div class="preview-bottom">
-              <span>✦ Einfach. Schnell. Praktisch.</span>
-              <span class="preview-indicator">● BEREIT</span>
+            <div class="welcome-actions">
+              <a href="#ai" class="primary-button" data-navigate="ai">
+                <span>KI-Assistent starten</span>
+                <span>↗</span>
+              </a>
+
+              <a href="#learning" class="secondary-button" data-navigate="learning">
+                Lernstudio entdecken
+              </a>
             </div>
           </div>
+
+          <div class="welcome-visual">
+            <div class="visual-glow"></div>
+
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+
+            <div class="visual-center">
+              <div class="visual-center-inner">✦</div>
+            </div>
+
+            <div class="floating-node node-one">
+              <span>✦</span>
+              <small>AI</small>
+            </div>
+
+            <div class="floating-node node-two">
+              <span>▤</span>
+              <small>LEARN</small>
+            </div>
+
+            <div class="floating-node node-three">
+              <span>◇</span>
+              <small>CREATE</small>
+            </div>
+          </div>
+        </section>
+
+        <!-- QUICK STATS -->
+        <section class="stats-row">
+          <article class="stat-card">
+            <div class="stat-icon purple">✦</div>
+            <div>
+              <span class="stat-label">Dein Workspace</span>
+              <strong>Alles an einem Ort</strong>
+              <small>Ein zentraler Arbeitsbereich</small>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon cyan">▤</div>
+            <div>
+              <span class="stat-label">Lernen</span>
+              <strong>Smarter lernen</strong>
+              <small>Mit praktischen Lernwerkzeugen</small>
+            </div>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-icon orange">◇</div>
+            <div>
+              <span class="stat-label">Kreativität</span>
+              <strong>Ideen umsetzen</strong>
+              <small>Von der Idee zum Ergebnis</small>
+            </div>
+          </article>
+        </section>
+
+        <!-- MAIN MODULES -->
+        <section class="content-section">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">DEIN WORKSPACE</div>
+              <h2>Was möchtest du <span class="gradient-text">machen?</span></h2>
+              <p>Wähle einen Bereich und starte direkt.</p>
+            </div>
+
+            <span class="section-counter">01 / 04</span>
+          </div>
+
+          <div class="module-grid">
+
+            <article class="module-card module-ai" data-open-page="ai">
+              <div class="module-card-top">
+                <div class="module-icon">✦</div>
+                <span class="module-badge">AI WORKSPACE</span>
+              </div>
+
+              <div class="module-art ai-art">
+                <div class="ai-orb">
+                  <div class="ai-orb-core">✦</div>
+                </div>
+                <span class="art-particle particle-one"></span>
+                <span class="art-particle particle-two"></span>
+                <span class="art-particle particle-three"></span>
+              </div>
+
+              <div class="module-card-content">
+                <h3>KI-Assistent</h3>
+                <p>Stelle Fragen, entwickle Ideen und arbeite mit intelligenter Unterstützung.</p>
+                <span class="module-link">Assistent öffnen <span>↗</span></span>
+              </div>
+            </article>
+
+            <article class="module-card module-learning" data-open-page="learning">
+              <div class="module-card-top">
+                <div class="module-icon">▤</div>
+                <span class="module-badge">LEARNING</span>
+              </div>
+
+              <div class="module-art learning-art">
+                <div class="book-stack">
+                  <div class="book book-one"></div>
+                  <div class="book book-two"></div>
+                  <div class="book book-three"></div>
+                </div>
+                <div class="learning-spark">✦</div>
+              </div>
+
+              <div class="module-card-content">
+                <h3>Lernstudio</h3>
+                <p>Bereite dich mit Karteikarten, Quizzen und Lernwerkzeugen vor.</p>
+                <span class="module-link">Lernstudio öffnen <span>↗</span></span>
+              </div>
+            </article>
+
+            <article class="module-card module-teacher" data-open-page="teacher">
+              <div class="module-card-top">
+                <div class="module-icon">▧</div>
+                <span class="module-badge">EDUCATION</span>
+              </div>
+
+              <div class="module-art teacher-art">
+                <div class="paper-sheet">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <div class="paper-check">✓</div>
+                </div>
+                <div class="teacher-star">✦</div>
+              </div>
+
+              <div class="module-card-content">
+                <h3>Lehrer-Studio</h3>
+                <p>Erstelle Unterrichtsmaterialien, Aufgaben und Quizfragen.</p>
+                <span class="module-link">Lehrer-Studio öffnen <span>↗</span></span>
+              </div>
+            </article>
+
+            <article class="module-card module-creator" data-open-page="creator">
+              <div class="module-card-top">
+                <div class="module-icon">◇</div>
+                <span class="module-badge">CREATIVE</span>
+              </div>
+
+              <div class="module-art creator-art">
+                <div class="creator-window">
+                  <div class="creator-window-top"></div>
+                  <div class="creator-window-content">
+                    <div class="creator-block"></div>
+                    <div class="creator-block small"></div>
+                    <div class="creator-circle"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="module-card-content">
+                <h3>Creator Studio</h3>
+                <p>Arbeite an Texten, Ideen, Designs und digitalen Projekten.</p>
+                <span class="module-link">Creator Studio öffnen <span>↗</span></span>
+              </div>
+            </article>
+
+          </div>
+        </section>
+
+        <!-- QUICK ACCESS -->
+        <section class="content-section quick-section">
+          <div class="section-heading">
+            <div>
+              <div class="section-kicker">SCHNELLZUGRIFF</div>
+              <h2>Deine wichtigsten <span class="gradient-text">Werkzeuge.</span></h2>
+              <p>Kleine Helfer für große Aufgaben.</p>
+            </div>
+
+            <a href="#tools" class="text-link" data-navigate="tools">Alle Tools ansehen ↗</a>
+          </div>
+
+          <div class="quick-tools-grid">
+            <button class="quick-tool" data-tool="word-counter">
+              <span class="quick-tool-icon purple">Aa</span>
+              <span><strong>Wortzähler</strong><small>Texte analysieren</small></span>
+              <span class="quick-arrow">↗</span>
+            </button>
+
+            <button class="quick-tool" data-tool="calculator">
+              <span class="quick-tool-icon cyan">＋</span>
+              <span><strong>Taschenrechner</strong><small>Schnell berechnen</small></span>
+              <span class="quick-arrow">↗</span>
+            </button>
+
+            <button class="quick-tool" data-tool="json-formatter">
+              <span class="quick-tool-icon orange">{ }</span>
+              <span><strong>JSON-Formatierer</strong><small>Code strukturieren</small></span>
+              <span class="quick-arrow">↗</span>
+            </button>
+
+            <button class="quick-tool" data-tool="password">
+              <span class="quick-tool-icon pink">⌑</span>
+              <span><strong>Passwortgenerator</strong><small>Sichere Passwörter</small></span>
+              <span class="quick-arrow">↗</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- BOTTOM INFO -->
+        <section class="bottom-banner">
+          <div class="banner-symbol">✦</div>
+          <div>
+            <span class="banner-kicker">TOOLFORGE PHILOSOPHIE</span>
+            <h3>Weniger suchen. Mehr erreichen.</h3>
+            <p>Ein Ort für Wissen, Kreativität und produktives Arbeiten.</p>
+          </div>
+          <span class="banner-decoration">TF</span>
+        </section>
+
+      </section>
+
+      <!-- AI PAGE -->
+      <section class="page" id="page-ai" data-page-content="ai">
+        <div class="page-intro">
+          <div class="section-kicker">INTELLIGENT WORKSPACE</div>
+          <h1>Dein <span class="gradient-text">KI-Assistent.</span></h1>
+          <p>Fragen stellen, Ideen entwickeln und Wissen verständlich machen.</p>
         </div>
 
-        <div class="floating-label floating-label-bottom">
-          <span class="label-icon cyan">✓</span>
-          <span>Sofort einsatzbereit</span>
+        <div class="workspace-card ai-workspace">
+          <div class="workspace-card-header">
+            <div class="workspace-title">
+              <span class="workspace-icon purple">✦</span>
+              <div>
+                <strong>ToolForge AI</strong>
+                <small>Dein digitaler Assistent</small>
+              </div>
+            </div>
+            <span class="coming-status">KI-Verbindung benötigt</span>
+          </div>
+
+          <div class="chat-area" id="chatMessages">
+            <div class="chat-welcome">
+              <div class="chat-welcome-icon">✦</div>
+              <h2>Was möchtest du wissen?</h2>
+              <p>Stelle eine Frage oder beschreibe, wobei du Hilfe brauchst.</p>
+
+              <div class="suggestion-grid">
+                <button class="suggestion" data-prompt="Erkläre mir ein schwieriges Thema ganz einfach.">
+                  <span>▤</span> Thema einfach erklären
+                </button>
+                <button class="suggestion" data-prompt="Hilf mir, einen Lernplan zu erstellen.">
+                  <span>◷</span> Lernplan erstellen
+                </button>
+                <button class="suggestion" data-prompt="Gib mir kreative Ideen für ein Projekt.">
+                  <span>◇</span> Ideen entwickeln
+                </button>
+                <button class="suggestion" data-prompt="Erstelle Übungsfragen zu einem Thema.">
+                  <span>✓</span> Übungsfragen erstellen
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form class="chat-input-area" id="chatForm">
+            <textarea id="chatInput" placeholder="Schreibe deine Nachricht..." rows="1"></textarea>
+            <div class="chat-input-bottom">
+              <span>Bitte keine vertraulichen persönlichen Daten eingeben.</span>
+              <button type="submit" class="send-button" id="sendMessage" aria-label="Nachricht senden">↑</button>
+            </div>
+          </form>
+          <p class="workspace-disclaimer">Die KI-Funktion benötigt noch eine sichere Verbindung zu einem KI-Anbieter.</p>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TRUST STRIP -->
-    <section class="trust-strip wrap">
-      <span>DEIN DIGITALER WERKZEUGKASTEN</span>
-      <div class="trust-items">
-        <span>✦ Kostenlos</span>
-        <span>⚡ Schnell</span>
-        <span>◈ Einfach</span>
-        <span>✓ Direkt im Browser</span>
-      </div>
-    </section>
+      <!-- LEARNING PAGE -->
+      <section class="page" id="page-learning" data-page-content="learning">
+        <div class="page-intro">
+          <div class="section-kicker">LEARNING WORKSPACE</div>
+          <h1>Willkommen im <span class="gradient-text">Lernstudio.</span></h1>
+          <p>Organisiere dein Lernen und bereite dich gezielt auf deine Ziele vor.</p>
+        </div>
 
-    <!-- TOOLS -->
-    <section class="section tools-section wrap" id="tools">
-      <div class="section-heading">
-        <div class="section-kicker">DEINE WERKZEUGE</div>
-        <h2>Finde dein nächstes <span class="gradient-text">Lieblingstool.</span></h2>
-        <p>Durchsuche alle Tools oder wähle eine Kategorie aus.</p>
-      </div>
+        <div class="learning-grid">
+          <article class="workspace-card learning-feature">
+            <div class="large-feature-icon purple">▤</div>
+            <span class="feature-label">DEIN LERNWERKZEUG</span>
+            <h2>Karteikarten</h2>
+            <p>Erstelle eigene Lernkarten und wiederhole wichtige Inhalte.</p>
+            <button class="primary-button" data-feature="flashcards">Karteikarten öffnen ↗</button>
+          </article>
 
-      <div class="tool-toolbar">
-        <label class="search-field">
-          <span class="search-icon">⌕</span>
-          <input
-            type="search"
-            id="toolSearch"
-            placeholder="Welches Tool suchst du?"
-            autocomplete="off"
-            aria-label="Tools durchsuchen"
-          >
-          <kbd>⌘ K</kbd>
-        </label>
+          <article class="workspace-card learning-feature">
+            <div class="large-feature-icon cyan">✓</div>
+            <span class="feature-label">WISSEN TESTEN</span>
+            <h2>Quiz-Studio</h2>
+            <p>Teste dein Wissen mit eigenen Fragen und Antworten.</p>
+            <button class="primary-button" data-feature="quiz">Quiz erstellen ↗</button>
+          </article>
 
-        <select id="sortTools" aria-label="Tools sortieren">
-          <option value="popular">Beliebteste zuerst</option>
-          <option value="az">Name A–Z</option>
-          <option value="za">Name Z–A</option>
-          <option value="newest">Neueste zuerst</option>
-        </select>
-      </div>
+          <article class="workspace-card learning-feature">
+            <div class="large-feature-icon orange">◷</div>
+            <span class="feature-label">BESSER ORGANISIERT</span>
+            <h2>Lernplaner</h2>
+            <p>Plane deine Lernzeit und behalte deine Aufgaben im Blick.</p>
+            <button class="primary-button" data-feature="planner">Lernplan öffnen ↗</button>
+          </article>
+        </div>
 
-      <div class="filter-row" id="toolFilters">
-        <button class="filter-button active" data-filter="all">Alle Tools</button>
-        <button class="filter-button" data-filter="text">✎ Text</button>
-        <button class="filter-button" data-filter="calculator">▦ Rechner</button>
-        <button class="filter-button" data-filter="generator">✦ Generatoren</button>
-        <button class="filter-button" data-filter="design">◈ Design</button>
-        <button class="filter-button" data-filter="developer">⌘ Entwickler</button>
-        <button class="filter-button" data-filter="utility">⚡ Alltag</button>
-        <button class="filter-button favorites-filter" data-filter="favorites">♡ Favoriten</button>
-      </div>
+        <div class="workspace-card learning-note">
+          <span class="note-icon">✦</span>
+          <div>
+            <strong>Dein Lernen. Dein Tempo.</strong>
+            <p>Die Lernwerkzeuge werden Schritt für Schritt ausgebaut. Deine Inhalte sollen später sicher gespeichert werden können.</p>
+          </div>
+        </div>
+      </section>
 
-      <div class="tools-info">
-        <span id="visibleToolCount">Alle Tools</span>
-        <span class="tools-info-right">Wähle ein Tool zum Starten <span>→</span></span>
-      </div>
+      <!-- TEACHER PAGE -->
+      <section class="page" id="page-teacher" data-page-content="teacher">
+        <div class="page-intro">
+          <div class="section-kicker">EDUCATION WORKSPACE</div>
+          <h1>Das Lehrer-<span class="gradient-text">Studio.</span></h1>
+          <p>Materialien vorbereiten, Aufgaben erstellen und Unterricht organisieren.</p>
+        </div>
 
-      <div class="tools-grid" id="toolsGrid">
-        <!-- Die Tools werden automatisch durch script.js eingefügt. -->
-      </div>
+        <div class="teacher-hero workspace-card">
+          <div>
+            <span class="feature-label">FÜR LEHRKRÄFTE</span>
+            <h2>Mehr Zeit für das Wesentliche.</h2>
+            <p>Ein digitaler Arbeitsbereich für die Unterrichtsvorbereitung und die Erstellung von Lernmaterialien.</p>
+          </div>
+          <div class="teacher-hero-art">▧</div>
+        </div>
 
-      <div class="no-results" id="noResults" hidden>
-        <div class="no-results-icon">⌕</div>
-        <h3>Keine passenden Tools gefunden</h3>
-        <p>Versuche einen anderen Suchbegriff oder wähle eine andere Kategorie.</p>
-        <button class="button button-secondary" id="resetSearch">Suche zurücksetzen</button>
-      </div>
-    </section>
+        <div class="teacher-tools-grid">
+          <article class="workspace-card teacher-tool-card">
+            <div class="large-feature-icon purple">▤</div>
+            <h3>Arbeitsblatt-Generator</h3>
+            <p>Erstelle strukturierte Arbeitsblätter für verschiedene Unterrichtsthemen.</p>
+            <button class="secondary-button" data-feature="worksheet">Arbeitsblatt erstellen ↗</button>
+          </article>
 
-    <!-- CATEGORIES -->
-    <section class="section categories-section wrap" id="categories">
-      <div class="section-heading">
-        <div class="section-kicker">GUT SORTIERT</div>
-        <h2>Alles hat seinen <span class="gradient-text">Platz.</span></h2>
-        <p>Finde genau die Werkzeuge, die du gerade brauchst.</p>
-      </div>
+          <article class="workspace-card teacher-tool-card">
+            <div class="large-feature-icon cyan">✓</div>
+            <h3>Quiz-Generator</h3>
+            <p>Erstelle Fragen und Antwortmöglichkeiten für den Unterricht.</p>
+            <button class="secondary-button" data-feature="teacher-quiz">Quiz vorbereiten ↗</button>
+          </article>
 
-      <div class="category-grid">
-        <button class="category-card category-purple" data-category="text">
-          <span class="category-icon">✎</span>
-          <span class="category-title">Text & Schreiben</span>
-          <span class="category-description">Texte analysieren und bearbeiten</span>
-          <span class="category-arrow">↗</span>
-        </button>
+          <article class="workspace-card teacher-tool-card">
+            <div class="large-feature-icon orange">▦</div>
+            <h3>Unterrichtsplaner</h3>
+            <p>Strukturiere Unterrichtseinheiten und sammle deine Ideen.</p>
+            <button class="secondary-button" data-feature="lesson-plan">Planung starten ↗</button>
+          </article>
 
-        <button class="category-card category-cyan" data-category="calculator">
-          <span class="category-icon">▦</span>
-          <span class="category-title">Rechner</span>
-          <span class="category-description">Zahlen und Werte berechnen</span>
-          <span class="category-arrow">↗</span>
-        </button>
+          <article class="workspace-card teacher-tool-card">
+            <div class="large-feature-icon pink">Aa</div>
+            <h3>Text vereinfachen</h3>
+            <p>Bereite Texte sprachlich passend für unterschiedliche Lernniveaus auf.</p>
+            <button class="secondary-button" data-feature="simplify">Text bearbeiten ↗</button>
+          </article>
+        </div>
 
-        <button class="category-card category-orange" data-category="generator">
-          <span class="category-icon">✦</span>
-          <span class="category-title">Generatoren</span>
-          <span class="category-description">Neue Ideen und Inhalte erstellen</span>
-          <span class="category-arrow">↗</span>
-        </button>
+        <div class="privacy-notice">
+          <span>ⓘ</span>
+          <p>Bitte keine personenbezogenen Schülerdaten oder vertraulichen Informationen eingeben. Für den Einsatz an Schulen müssen Datenschutz und schulische Vorgaben berücksichtigt werden.</p>
+        </div>
+      </section>
 
-        <button class="category-card category-pink" data-category="design">
-          <span class="category-icon">◈</span>
-          <span class="category-title">Design & Farben</span>
-          <span class="category-description">Kreativ werden und gestalten</span>
-          <span class="category-arrow">↗</span>
-        </button>
+      <!-- CREATOR PAGE -->
+      <section class="page" id="page-creator" data-page-content="creator">
+        <div class="page-intro">
+          <div class="section-kicker">CREATIVE WORKSPACE</div>
+          <h1>Deine Ideen. Deine <span class="gradient-text">Möglichkeiten.</span></h1>
+          <p>Ein Bereich für kreative Projekte, Texte und digitale Inhalte.</p>
+        </div>
 
-        <button class="category-card category-blue" data-category="developer">
-          <span class="category-icon">⌘</span>
-          <span class="category-title">Entwickler</span>
-          <span class="category-description">Hilfen für Code und Web</span>
-          <span class="category-arrow">↗</span>
-        </button>
+        <div class="creator-grid">
+          <article class="workspace-card creator-feature">
+            <div class="large-feature-icon purple">Aa</div>
+            <h2>Text-Werkstatt</h2>
+            <p>Schreibe, überarbeite und strukturiere deine Texte.</p>
+            <button class="secondary-button" data-feature="text-editor">Text bearbeiten ↗</button>
+          </article>
 
-        <button class="category-card category-green" data-category="utility">
-          <span class="category-icon">⚡</span>
-          <span class="category-title">Alltag & Nützliches</span>
-          <span class="category-description">Kleine Helfer für jeden Tag</span>
-          <span class="category-arrow">↗</span>
-        </button>
-      </div>
-    </section>
+          <article class="workspace-card creator-feature">
+            <div class="large-feature-icon cyan">⌘</div>
+            <h2>Code-Studio</h2>
+            <p>Arbeite mit HTML, CSS und JavaScript.</p>
+            <button class="secondary-button" data-feature="code-studio">Code-Studio öffnen ↗</button>
+          </article>
 
-    <!-- FEATURES -->
-    <section class="section features-section wrap" id="features">
-      <div class="section-heading">
-        <div class="section-kicker">WARUM TOOLFORGE?</div>
-        <h2>Weniger Aufwand. <span class="gradient-text">Mehr Möglichkeiten.</span></h2>
-        <p>Praktische Werkzeuge, ohne unnötige Umwege.</p>
-      </div>
+          <article class="workspace-card creator-feature">
+            <div class="large-feature-icon orange">◇</div>
+            <h2>Ideen-Sammlung</h2>
+            <p>Halte Gedanken, Konzepte und neue Projektideen fest.</p>
+            <button class="secondary-button" data-feature="ideas">Ideen sammeln ↗</button>
+          </article>
+        </div>
+      </section>
 
-      <div class="features-grid">
-        <article class="feature-card">
-          <div class="feature-icon feature-purple">⚡</div>
-          <h3>Sofort loslegen</h3>
-          <p>Öffne ein Tool und nutze es direkt im Browser. Keine Installation erforderlich.</p>
-        </article>
+      <!-- TOOLS PAGE -->
+      <section class="page" id="page-tools" data-page-content="tools">
+        <div class="page-intro">
+          <div class="section-kicker">TOOL LIBRARY</div>
+          <h1>Alle <span class="gradient-text">Werkzeuge.</span></h1>
+          <p>Praktische Tools für Schule, Alltag, Entwicklung und Kreativität.</p>
+        </div>
 
-        <article class="feature-card">
-          <div class="feature-icon feature-cyan">◈</div>
-          <h3>Alles an einem Ort</h3>
-          <p>Viele verschiedene Werkzeuge, übersichtlich in einer einzigen Plattform gesammelt.</p>
-        </article>
+        <div class="tool-toolbar">
+          <label class="search-field">
+            <span>⌕</span>
+            <input type="search" id="toolSearch" placeholder="Welches Tool suchst du?" autocomplete="off">
+          </label>
 
-        <article class="feature-card">
-          <div class="feature-icon feature-orange">♡</div>
-          <h3>Deine Favoriten</h3>
-          <p>Speichere deine Lieblingswerkzeuge und finde sie später schneller wieder.</p>
-        </article>
+          <select id="sortTools" aria-label="Tools sortieren">
+            <option value="popular">Beliebteste zuerst</option>
+            <option value="az">Name A–Z</option>
+            <option value="za">Name Z–A</option>
+            <option value="newest">Neueste zuerst</option>
+          </select>
+        </div>
 
-        <article class="feature-card">
-          <div class="feature-icon feature-pink">✧</div>
-          <h3>Modernes Design</h3>
-          <p>Eine klare Oberfläche mit Animationen und einem angenehmen Nutzungserlebnis.</p>
-        </article>
+        <div class="filter-row" id="toolFilters">
+          <button class="filter-button active" data-filter="all">Alle</button>
+          <button class="filter-button" data-filter="text">Text</button>
+          <button class="filter-button" data-filter="calculator">Rechner</button>
+          <button class="filter-button" data-filter="generator">Generatoren</button>
+          <button class="filter-button" data-filter="design">Design</button>
+          <button class="filter-button" data-filter="developer">Entwickler</button>
+          <button class="filter-button" data-filter="utility">Alltag</button>
+          <button class="filter-button favorites-filter" data-filter="favorites">♡ Favoriten</button>
+        </div>
 
-        <article class="feature-card">
-          <div class="feature-icon feature-blue">▣</div>
-          <h3>Für jedes Gerät</h3>
-          <p>Nutze ToolForge auf deinem PC, Tablet oder Smartphone.</p>
-        </article>
+        <div class="tools-info">
+          <span id="visibleToolCount">Tools werden geladen...</span>
+        </div>
 
-        <article class="feature-card">
-          <div class="feature-icon feature-green">✓</div>
-          <h3>Einfach verständlich</h3>
-          <p>Die Werkzeuge sind übersichtlich aufgebaut und leicht zu bedienen.</p>
-        </article>
-      </div>
-    </section>
+        <div class="tools-grid" id="toolsGrid"></div>
 
-    <!-- HOW IT WORKS -->
-    <section class="section how-section wrap">
-      <div class="section-heading">
-        <div class="section-kicker">GANZ EINFACH</div>
-        <h2>In drei Schritten zum <span class="gradient-text">Ergebnis.</span></h2>
-      </div>
+        <div class="no-results" id="noResults" hidden>
+          <div class="no-results-icon">⌕</div>
+          <h3>Keine passenden Tools gefunden</h3>
+          <p>Versuche einen anderen Suchbegriff.</p>
+          <button class="secondary-button" id="resetSearch">Suche zurücksetzen</button>
+        </div>
+      </section>
 
-      <div class="steps-grid">
-        <article class="step-card">
-          <span class="step-number">01</span>
-          <div class="step-icon">⌕</div>
-          <h3>Tool finden</h3>
-          <p>Suche nach einem Werkzeug oder stöbere durch die Kategorien.</p>
-        </article>
+      <!-- PROJECTS PAGE -->
+      <section class="page" id="page-projects" data-page-content="projects">
+        <div class="page-intro">
+          <div class="section-kicker">YOUR WORKSPACE</div>
+          <h1>Meine <span class="gradient-text">Projekte.</span></h1>
+          <p>Hier entsteht dein persönlicher Bereich für Ideen und Vorhaben.</p>
+        </div>
 
-        <article class="step-card">
-          <span class="step-number">02</span>
-          <div class="step-icon">↗</div>
-          <h3>Tool öffnen</h3>
-          <p>Klicke auf das gewünschte Tool und gib deine Werte ein.</p>
-        </article>
+        <div class="workspace-card empty-state">
+          <div class="empty-state-icon">▣</div>
+          <h2>Dein Workspace wartet.</h2>
+          <p>Hier werden später deine gespeicherten Projekte und Arbeitsstände gesammelt.</p>
+          <button class="primary-button" data-navigate="creator">Zum Creator Studio ↗</button>
+        </div>
+      </section>
 
-        <article class="step-card">
-          <span class="step-number">03</span>
-          <div class="step-icon">✦</div>
-          <h3>Ergebnis nutzen</h3>
-          <p>Erhalte dein Ergebnis und kopiere es bei Bedarf direkt.</p>
-        </article>
-      </div>
-    </section>
+      <!-- FAVORITES PAGE -->
+      <section class="page" id="page-favorites" data-page-content="favorites">
+        <div class="page-intro">
+          <div class="section-kicker">YOUR COLLECTION</div>
+          <h1>Deine <span class="gradient-text">Favoriten.</span></h1>
+          <p>Deine gespeicherten Werkzeuge an einem Ort.</p>
+        </div>
 
-    <!-- FAQ -->
-    <section class="section faq-section wrap" id="faq">
-      <div class="section-heading">
-        <div class="section-kicker">GUT ZU WISSEN</div>
-        <h2>Häufige <span class="gradient-text">Fragen.</span></h2>
-        <p>Die wichtigsten Antworten rund um ToolForge.</p>
-      </div>
+        <div class="tools-grid" id="favoritesGrid"></div>
+        <div class="no-results" id="favoritesEmpty">
+          <div class="no-results-icon">♡</div>
+          <h3>Noch keine Favoriten</h3>
+          <p>Speichere Werkzeuge mit dem Herzsymbol, um sie hier wiederzufinden.</p>
+          <button class="secondary-button" data-navigate="tools">Tools entdecken</button>
+        </div>
+      </section>
 
-      <div class="faq-list">
-        <details>
-          <summary>Was ist ToolForge?</summary>
-          <p>ToolForge ist eine Sammlung praktischer Online-Werkzeuge für verschiedene Aufgaben im Alltag.</p>
-        </details>
-
-        <details>
-          <summary>Kostet die Nutzung etwas?</summary>
-          <p>Die hier bereitgestellten Tools sind kostenlos nutzbar.</p>
-        </details>
-
-        <details>
-          <summary>Muss ich etwas installieren?</summary>
-          <p>Nein. Du kannst die Werkzeuge direkt im Browser verwenden.</p>
-        </details>
-
-        <details>
-          <summary>Funktioniert ToolForge auf dem Handy?</summary>
-          <p>Ja. Die Website ist für Smartphones, Tablets und Computer ausgelegt.</p>
-        </details>
-
-        <details>
-          <summary>Kann ich meine Lieblings-Tools speichern?</summary>
-          <p>Ja. Nutze die Favoriten-Funktion, um häufig verwendete Tools schneller zu finden.</p>
-        </details>
-      </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="final-cta wrap">
-      <div class="cta-decoration cta-decoration-one"></div>
-      <div class="cta-decoration cta-decoration-two"></div>
-
-      <div class="cta-content">
-        <div class="section-kicker">BEREIT?</div>
-        <h2>Dein nächstes Tool wartet auf dich.</h2>
-        <p>Entdecke die Möglichkeiten von ToolForge.</p>
-        <a href="#tools" class="button button-primary">
-          Jetzt Tools entdecken <span>↗</span>
-        </a>
-      </div>
-    </section>
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="footer-main wrap">
-      <div class="footer-brand">
-        <a href="#top" class="brand">
-          <span class="brand-icon">✦</span>
-          <span>Tool<span class="brand-accent">Forge</span></span>
-        </a>
-        <p>Dein digitaler Werkzeugkasten.</p>
-      </div>
-
-      <div class="footer-links">
+      <!-- FOOTER -->
+      <footer class="app-footer">
         <div>
-          <strong>Navigation</strong>
-          <a href="#tools">Tools</a>
-          <a href="#categories">Kategorien</a>
-          <a href="#features">Vorteile</a>
+          <span class="footer-mark">✦</span>
+          <strong>ToolForge</strong>
+          <span>Learn. Create. Achieve.</span>
         </div>
-        <div>
-          <strong>Mehr</strong>
-          <a href="#faq">FAQ</a>
-          <a href="#top">Nach oben ↑</a>
-        </div>
-      </div>
-    </div>
+        <span>© <span id="currentYear">2026</span> ToolForge</span>
+      </footer>
 
-    <div class="footer-bottom wrap">
-      <span>© <span id="currentYear">2026</span> ToolForge. Alle Rechte vorbehalten.</span>
-      <span>Mit ✦ gebaut.</span>
-    </div>
-  </footer>
+    </main>
+  </div>
 
   <!-- TOOL MODAL -->
   <div class="modal-backdrop" id="toolModal" aria-hidden="true">
     <section class="tool-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-header">
         <div>
-          <span class="modal-kicker">TOOLFORGE TOOL</span>
+          <span class="modal-kicker">TOOLFORGE WORKSPACE</span>
           <h2 id="modalTitle">Tool</h2>
           <p id="modalDescription">Beschreibung</p>
         </div>
         <button class="modal-close" id="closeModal" aria-label="Fenster schließen">×</button>
       </div>
-
       <div class="modal-content" id="modalContent"></div>
+    </section>
+  </div>
+
+  <!-- GENERAL MODAL -->
+  <div class="modal-backdrop" id="featureModal" aria-hidden="true">
+    <section class="tool-modal feature-modal" role="dialog" aria-modal="true" aria-labelledby="featureModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="modal-kicker">TOOLFORGE WORKSPACE</span>
+          <h2 id="featureModalTitle">Workspace</h2>
+          <p id="featureModalDescription">Dein Arbeitsbereich</p>
+        </div>
+        <button class="modal-close" id="closeFeatureModal" aria-label="Fenster schließen">×</button>
+      </div>
+      <div class="modal-content" id="featureModalContent"></div>
     </section>
   </div>
 
   <!-- TOASTS -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <!-- BACK TO TOP -->
-  <button id="backToTop" aria-label="Zurück nach oben">↑</button>
 </body>
 </html>
