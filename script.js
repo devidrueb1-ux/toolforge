@@ -1,529 +1,1844 @@
-(() => {
+/* =====================================================
+   TOOLFORGE 2.0 — COMPLETE FUNCTIONAL TOOL ENGINE
+   ===================================================== */
+
 "use strict";
 
-const $ = s => document.querySelector(s);
+/* -----------------------------------------------------
+   ELEMENTS
+----------------------------------------------------- */
+
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+
+const toolsGrid = $("#toolsGrid");
+const searchInput = $("#toolSearch");
+const sortSelect = $("#sortTools");
+const filtersContainer = $("#toolFilters");
+const visibleCount = $("#visibleToolCount");
+const noResults = $("#noResults");
+
+const modal = $("#toolModal");
+const modalTitle = $("#modalTitle");
+const modalDescription = $("#modalDescription");
+const modalContent = $("#modalContent");
+const closeModalButton = $("#closeModal");
+
+const toastContainer = $("#toastContainer");
+
+let activeFilter = "all";
+let searchTerm = "";
+let activeTool = null;
+let favorites = loadFavorites();
+
+/* -----------------------------------------------------
+   TOOL DATABASE
+----------------------------------------------------- */
 
 const tools = [
-["todo","To-do-Liste","Produktivität","Aufgaben organisieren und abhaken.","☑"],
-["notes","Notizen","Produktivität","Gedanken speichern.","✎"],
-["timer","Timer & Stoppuhr","Produktivität","Countdown mit Start und Pause.","◷"],
-["pomodoro","Pomodoro-Timer","Produktivität","Fokusphasen planen.","◉"],
-["calendar","Mini-Kalender","Produktivität","Kalenderübersicht anzeigen.","▦"],
-["wordcounter","Wortzähler","Text","Wörter und Zeichen zählen.","¶"],
-["texteditor","Text-Editor","Text","Texte bearbeiten und kopieren.","▤"],
-["textcompare","Textvergleich","Text","Zwei Texte vergleichen.","⇄"],
-["lorem","Lorem-Ipsum-Generator","Text","Platzhaltertext erzeugen.","Aa"],
-["calculator","Taschenrechner","Mathe","Rechnungen lösen.","＋"],
-["percentage","Prozentrechner","Mathe","Prozentwerte berechnen.","%"],
-["ruleofthree","Dreisatz-Rechner","Mathe","Proportionale Werte berechnen.","∝"],
-["average","Durchschnittsrechner","Mathe","Mittelwerte berechnen.","∑"],
-["vat","MwSt-Rechner","Mathe","Netto und Brutto berechnen.","€"],
-["converter","Einheiten-Umrechner","Mathe","Einheiten umrechnen.","⇌"],
-["bmi","BMI-Rechner","Mathe","BMI berechnen.","⚖"],
-["discount","Rabattrechner","Mathe","Rabatte berechnen.","%"],
-["json","JSON Formatter","Entwickler","JSON formatieren.","{}"],
-["base64","Base64 Encoder","Entwickler","Base64 kodieren und dekodieren.","⇄"],
-["url","URL Encoder","Entwickler","URLs kodieren und dekodieren.","↗"],
-["hash","SHA-256 Hash","Entwickler","SHA-256-Hash erzeugen.","#"],
-["slug","Slug Generator","Entwickler","URL-Slugs erzeugen.","/"],
-["uuid","UUID Generator","Entwickler","UUID erzeugen.","⌗"],
-["filesize","Dateigrößen-Rechner","Entwickler","Dateigrößen umrechnen.","▤"],
-["color","Farb-Konverter","Design","HEX in RGB umwandeln.","◉"],
-["qrcode","QR-Code-Generator","Design","QR-Codes erstellen.","▦"],
-["gradient","Gradient Generator","Design","Farbverläufe erzeugen.","◒"],
-["password","Passwort-Generator","Sicherheit","Passwörter erzeugen.","♙"],
-["date","Datumsrechner","Produktivität","Tage zwischen Daten berechnen.","▣"],
-["age","Altersrechner","Produktivität","Alter berechnen.","◷"]
+  {
+    id: "word-counter",
+    name: "Wortzähler",
+    description: "Zähle Wörter, Zeichen, Sätze und Absätze.",
+    category: "text",
+    icon: "Aa",
+    popular: 100,
+    type: "wordCounter"
+  },
+  {
+    id: "case-converter",
+    name: "Groß- und Kleinschreibung",
+    description: "Ändere die Schreibweise deines Textes.",
+    category: "text",
+    icon: "Aa",
+    popular: 95,
+    type: "caseConverter"
+  },
+  {
+    id: "text-reverser",
+    name: "Text umdrehen",
+    description: "Drehe Wörter oder ganze Texte um.",
+    category: "text",
+    icon: "↔",
+    popular: 85,
+    type: "textReverser"
+  },
+  {
+    id: "remove-spaces",
+    name: "Leerzeichen entfernen",
+    description: "Entferne überflüssige Leerzeichen und Zeilen.",
+    category: "text",
+    icon: "␣",
+    popular: 80,
+    type: "removeSpaces"
+  },
+  {
+    id: "text-replace",
+    name: "Text ersetzen",
+    description: "Finde Wörter und ersetze sie automatisch.",
+    category: "text",
+    icon: "⇄",
+    popular: 90,
+    type: "textReplace"
+  },
+  {
+    id: "text-sorter",
+    name: "Text sortieren",
+    description: "Sortiere deine Zeilen alphabetisch.",
+    category: "text",
+    icon: "☷",
+    popular: 70,
+    type: "textSorter"
+  },
+  {
+    id: "character-limit",
+    name: "Zeichen-Limit",
+    description: "Prüfe, ob dein Text ein Zeichenlimit einhält.",
+    category: "text",
+    icon: "⌗",
+    popular: 75,
+    type: "characterLimit"
+  },
+
+  {
+    id: "calculator",
+    name: "Taschenrechner",
+    description: "Berechne einfache mathematische Aufgaben.",
+    category: "calculator",
+    icon: "＋",
+    popular: 100,
+    type: "calculator"
+  },
+  {
+    id: "percentage",
+    name: "Prozentrechner",
+    description: "Berechne Prozente und Prozentänderungen.",
+    category: "calculator",
+    icon: "%",
+    popular: 98,
+    type: "percentage"
+  },
+  {
+    id: "rule-of-three",
+    name: "Dreisatz-Rechner",
+    description: "Löse proportionale Aufgaben in Sekunden.",
+    category: "calculator",
+    icon: "∝",
+    popular: 90,
+    type: "ruleOfThree"
+  },
+  {
+    id: "average",
+    name: "Durchschnittsrechner",
+    description: "Berechne den Mittelwert mehrerer Zahlen.",
+    category: "calculator",
+    icon: "∑",
+    popular: 88,
+    type: "average"
+  },
+  {
+    id: "discount",
+    name: "Rabattrechner",
+    description: "Berechne reduzierte Preise und Ersparnisse.",
+    category: "calculator",
+    icon: "€",
+    popular: 92,
+    type: "discount"
+  },
+  {
+    id: "random-number",
+    name: "Zufallszahl",
+    description: "Erzeuge eine zufällige Zahl in deinem Bereich.",
+    category: "generator",
+    icon: "⚄",
+    popular: 85,
+    type: "randomNumber"
+  },
+
+  {
+    id: "password",
+    name: "Passwortgenerator",
+    description: "Erstelle starke zufällige Passwörter.",
+    category: "generator",
+    icon: "🔐",
+    popular: 100,
+    type: "password"
+  },
+  {
+    id: "username",
+    name: "Namensgenerator",
+    description: "Generiere kreative Benutzernamen.",
+    category: "generator",
+    icon: "✦",
+    popular: 87,
+    type: "username"
+  },
+  {
+    id: "dice",
+    name: "Würfel",
+    description: "Würfle eine oder mehrere Würfelzahlen.",
+    category: "generator",
+    icon: "⚄",
+    popular: 80,
+    type: "dice"
+  },
+  {
+    id: "lottery",
+    name: "Zufalls-Auswahl",
+    description: "Lass den Zufall aus deinen Optionen wählen.",
+    category: "generator",
+    icon: "🎯",
+    popular: 75,
+    type: "lottery"
+  },
+  {
+    id: "color-generator",
+    name: "Farb-Generator",
+    description: "Erzeuge schöne zufällige Farben.",
+    category: "design",
+    icon: "🎨",
+    popular: 90,
+    type: "colorGenerator"
+  },
+  {
+    id: "gradient-generator",
+    name: "Gradient-Generator",
+    description: "Erstelle Farbverläufe für deine Designs.",
+    category: "design",
+    icon: "◈",
+    popular: 89,
+    type: "gradientGenerator"
+  },
+  {
+    id: "hex-converter",
+    name: "HEX-Farbkonverter",
+    description: "Wandle HEX-Farben in RGB um.",
+    category: "design",
+    icon: "▣",
+    popular: 75,
+    type: "hexConverter"
+  },
+
+  {
+    id: "json-formatter",
+    name: "JSON-Formatierer",
+    description: "Formatiere und überprüfe JSON-Daten.",
+    category: "developer",
+    icon: "{ }",
+    popular: 95,
+    type: "jsonFormatter"
+  },
+  {
+    id: "base64",
+    name: "Base64-Konverter",
+    description: "Kodiere und dekodiere Base64-Texte.",
+    category: "developer",
+    icon: "64",
+    popular: 85,
+    type: "base64"
+  },
+  {
+    id: "url-encoder",
+    name: "URL-Konverter",
+    description: "Kodiere und dekodiere URL-Texte.",
+    category: "developer",
+    icon: "↗",
+    popular: 80,
+    type: "urlEncoder"
+  },
+  {
+    id: "html-escape",
+    name: "HTML-Encoder",
+    description: "Wandle Sonderzeichen in HTML-Codes um.",
+    category: "developer",
+    icon: "</>",
+    popular: 75,
+    type: "htmlEscape"
+  },
+
+  {
+    id: "unit-converter",
+    name: "Einheiten-Umrechner",
+    description: "Rechne Längen, Gewichte und Temperaturen um.",
+    category: "utility",
+    icon: "⇌",
+    popular: 95,
+    type: "unitConverter"
+  },
+  {
+    id: "stopwatch",
+    name: "Stoppuhr",
+    description: "Stoppe Zeiten direkt im Browser.",
+    category: "utility",
+    icon: "◷",
+    popular: 70,
+    type: "stopwatch"
+  },
+  {
+    id: "countdown",
+    name: "Countdown",
+    description: "Starte einen eigenen Minuten-Countdown.",
+    category: "utility",
+    icon: "⏳",
+    popular: 80,
+    type: "countdown"
+  },
+  {
+    id: "date-calculator",
+    name: "Tage-Rechner",
+    description: "Berechne den Abstand zwischen zwei Daten.",
+    category: "utility",
+    icon: "▦",
+    popular: 85,
+    type: "dateCalculator"
+  },
+  {
+    id: "bmi",
+    name: "BMI-Rechner",
+    description: "Berechne deinen Body-Mass-Index.",
+    category: "utility",
+    icon: "↗",
+    popular: 65,
+    type: "bmi"
+  }
 ];
 
-let activeFilter="all";
-let favorites=new Set(JSON.parse(localStorage.getItem("tf-favorites")||"[]"));
-let timerId=null;
-let timerSeconds=0;
+/* -----------------------------------------------------
+   FAVORITES
+----------------------------------------------------- */
 
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function loadFavorites() {
+  try {
+    return JSON.parse(localStorage.getItem("toolforge-favorites")) || [];
+  } catch {
+    return [];
+  }
 }
 
-function toast(message){
- const el=document.createElement("div");
- el.className="toast";
- el.textContent=message;
- ($("#toastContainer")||document.body).append(el);
- setTimeout(()=>el.remove(),2500);
+function saveFavorites() {
+  try {
+    localStorage.setItem("toolforge-favorites", JSON.stringify(favorites));
+  } catch {
+    showToast("Favoriten konnten nicht gespeichert werden.");
+  }
 }
 
-function renderTools(){
- const grid=$("#toolsGrid");
- if(!grid)return;
-
- const query=($("#toolSearch")?.value||"").toLowerCase();
- const onlyFav=$("#favoritesOnly")?.classList.contains("active");
-
- const list=tools.filter(t=>
-  (activeFilter==="all"||t[2]===activeFilter)&&
-  (!onlyFav||favorites.has(t[0]))&&
-  t.join(" ").toLowerCase().includes(query)
- );
-
- grid.innerHTML=list.map(t=>`
- <article class="tool-card">
-  <div class="tool-card-top">
-   <div class="tool-icon">${t[4]}</div>
-   <button class="favorite-button ${favorites.has(t[0])?"active":""}" data-favorite="${t[0]}">${favorites.has(t[0])?"♥":"♡"}</button>
-  </div>
-  <h3>${t[1]}</h3>
-  <p>${t[3]}</p>
-  <div class="tool-card-bottom">
-   <small>${t[2]}</small>
-   <button data-open="${t[0]}">Öffnen ↗</button>
-  </div>
- </article>`).join("");
-
- if($("#visibleToolCount"))$("#visibleToolCount").textContent=`${list.length} von ${tools.length} Werkzeugen`;
- if($("#noResults"))$("#noResults").hidden=list.length>0;
+function isFavorite(id) {
+  return favorites.includes(id);
 }
 
-function result(html){
- const el=$("#toolResult");
- if(el)el.innerHTML=html;
+function toggleFavorite(id) {
+  if (isFavorite(id)) {
+    favorites = favorites.filter(item => item !== id);
+    showToast("Aus Favoriten entfernt.");
+  } else {
+    favorites.push(id);
+    showToast("Zu Favoriten hinzugefügt!");
+  }
+
+  saveFavorites();
+  renderTools();
 }
 
-function field(label,id,placeholder="",type="text"){
- return `<label class="tool-label">${label}<input id="${id}" type="${type}" placeholder="${placeholder}"></label>`;
+/* -----------------------------------------------------
+   TOAST NOTIFICATIONS
+----------------------------------------------------- */
+
+function showToast(message) {
+  if (!toastContainer) return;
+
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.textContent = message;
+
+  toastContainer.appendChild(toast);
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateY(8px)";
+
+    setTimeout(() => toast.remove(), 250);
+  }, 2600);
 }
 
-function area(label,id,placeholder=""){
- return `<label class="tool-label">${label}<textarea id="${id}" placeholder="${placeholder}"></textarea></label>`;
+/* -----------------------------------------------------
+   TOOL RENDERING
+----------------------------------------------------- */
+
+function renderTools() {
+  if (!toolsGrid) return;
+
+  let filtered = [...tools];
+
+  if (activeFilter === "favorites") {
+    filtered = filtered.filter(tool => isFavorite(tool.id));
+  } else if (activeFilter !== "all") {
+    filtered = filtered.filter(tool => tool.category === activeFilter);
+  }
+
+  if (searchTerm) {
+    filtered = filtered.filter(tool => {
+      const content = `${tool.name} ${tool.description} ${tool.category}`.toLowerCase();
+      return content.includes(searchTerm);
+    });
+  }
+
+  const sortMode = sortSelect?.value || "popular";
+
+  if (sortMode === "popular") {
+    filtered.sort((a,b) => b.popular - a.popular);
+  } else if (sortMode === "az") {
+    filtered.sort((a,b) => a.name.localeCompare(b.name, "de"));
+  } else if (sortMode === "za") {
+    filtered.sort((a,b) => b.name.localeCompare(a.name, "de"));
+  } else if (sortMode === "newest") {
+    filtered.reverse();
+  }
+
+  toolsGrid.innerHTML = "";
+
+  filtered.forEach((tool,index) => {
+    const card = document.createElement("article");
+    card.className = "tool-card";
+    card.style.animationDelay = `${Math.min(index * 35,350)}ms`;
+
+    const top = document.createElement("div");
+    top.className = "tool-card-top";
+
+    const icon = document.createElement("div");
+    icon.className = "tool-icon";
+    icon.textContent = tool.icon;
+
+    const favorite = document.createElement("button");
+    favorite.className = `favorite-button${isFavorite(tool.id) ? " active" : ""}`;
+    favorite.type = "button";
+    favorite.textContent = isFavorite(tool.id) ? "♥" : "♡";
+    favorite.setAttribute("aria-label", "Favorit umschalten");
+    favorite.title = "Favorit";
+
+    favorite.addEventListener("click", event => {
+      event.stopPropagation();
+      toggleFavorite(tool.id);
+    });
+
+    top.append(icon,favorite);
+
+    const title = document.createElement("h3");
+    title.textContent = tool.name;
+
+    const description = document.createElement("p");
+    description.textContent = tool.description;
+
+    const bottom = document.createElement("div");
+    bottom.className = "tool-card-bottom";
+
+    const category = document.createElement("small");
+    category.textContent = categoryName(tool.category);
+
+    const openButton = document.createElement("button");
+    openButton.type = "button";
+    openButton.textContent = "Öffnen ↗";
+    openButton.addEventListener("click", () => openTool(tool.id));
+
+    bottom.append(category,openButton);
+    card.append(top,title,description,bottom);
+
+    card.addEventListener("click", event => {
+      if (!event.target.closest("button")) {
+        openTool(tool.id);
+      }
+    });
+
+    toolsGrid.appendChild(card);
+  });
+
+  if (visibleCount) {
+    visibleCount.textContent = `${filtered.length} ${filtered.length === 1 ? "Tool" : "Tools"} gefunden`;
+  }
+
+  if (noResults) {
+    noResults.hidden = filtered.length !== 0;
+  }
+
+  const heroCount = $("#heroToolCount");
+  if (heroCount) {
+    heroCount.textContent = `${tools.length}+`;
+  }
 }
 
-function action(label){
- return `<button class="primary-button" id="runTool">${label}</button>`;
+function categoryName(category) {
+  const names = {
+    text: "Text & Schreiben",
+    calculator: "Rechner",
+    generator: "Generatoren",
+    design: "Design",
+    developer: "Entwickler",
+    utility: "Alltag"
+  };
+
+  return names[category] || category;
 }
 
-function openTool(id){
- const t=tools.find(x=>x[0]===id);
- if(!t)return;
+/* -----------------------------------------------------
+   FILTERS AND SEARCH
+----------------------------------------------------- */
 
- clearInterval(timerId);
- timerId=null;
+if (filtersContainer) {
+  filtersContainer.addEventListener("click", event => {
+    const button = event.target.closest("[data-filter]");
+    if (!button) return;
 
- let html="";
+    activeFilter = button.dataset.filter;
 
- switch(id){
+    $$(".filter-button").forEach(item => {
+      item.classList.toggle("active", item === button);
+    });
 
- case "todo":
- html=`<h3>Deine Aufgaben</h3>${field("Neue Aufgabe","todoInput","Aufgabe eingeben")}${action("Hinzufügen")}<ul id="todoList"></ul>`;
- break;
-
- case "notes":
- html=`<h3>Deine Notizen</h3>${area("Notiz","notesInput","Schreibe hier...")}<button class="primary-button" id="saveNotes">Speichern</button>`;
- break;
-
- case "timer":
- html=`<h3>Timer</h3>${field("Sekunden","timerInput","60","number")}<div class="big-result" id="timerDisplay">00:00</div><button class="primary-button" id="startTimer">Start</button><button class="secondary-button" id="pauseTimer">Pause</button><button class="secondary-button" id="resetTimer">Reset</button>`;
- break;
-
- case "pomodoro":
- html=`<h3>Pomodoro</h3><div class="big-result" id="pomoDisplay">25:00</div><button class="primary-button" id="pomoStart">Start</button><button class="secondary-button" id="pomoReset">Reset</button><p>25 Minuten Fokus, danach 5 Minuten Pause.</p>`;
- break;
-
- case "calendar":
- html=`<h3>Kalender</h3><div id="calendarView"></div>`;
- break;
-
- case "wordcounter":
- html=`<h3>Text analysieren</h3>${area("Dein Text","wordInput","Text eingeben")}<div id="wordStats" class="stats-grid"></div>`;
- break;
-
- case "texteditor":
- html=`<h3>Text-Editor</h3>${area("Text","editorInput","Schreibe hier...")}<button class="secondary-button" id="upperText">GROSS</button><button class="secondary-button" id="lowerText">klein</button><button class="secondary-button" id="copyEditor">Kopieren</button>`;
- break;
-
- case "textcompare":
- html=`<h3>Texte vergleichen</h3>${area("Text A","compareA")}${area("Text B","compareB")}${action("Vergleichen")}${resultBox()}`;
- break;
-
- case "lorem":
- html=`<h3>Lorem Ipsum</h3>${field("Absätze","loremCount","3","number")}${action("Erstellen")}${area("Ergebnis","loremResult")}`;
- break;
-
- case "calculator":
- html=`<h3>Taschenrechner</h3>${field("Rechnung","calcInput","(12+8)*3")}${action("Berechnen")}${resultBox()}`;
- break;
-
- case "percentage":
- html=`<h3>Prozentrechner</h3>${field("Grundwert","percentBase","100","number")}${field("Prozent","percentRate","20","number")}${action("Berechnen")}${resultBox()}`;
- break;
-
- case "ruleofthree":
- html=`<h3>Dreisatz</h3>${field("Wert A","ruleA","2","number")}${field("Wert B","ruleB","10","number")}${field("Wert C","ruleC","5","number")}${action("Berechnen")}${resultBox()}`;
- break;
-
- case "average":
- html=`<h3>Durchschnitt</h3>${area("Zahlen","averageInput","10, 20, 30")}${action("Berechnen")}${resultBox()}`;
- break;
-
- case "vat":
- html=`<h3>MwSt-Rechner</h3>${field("Netto","vatAmount","100","number")}<label class="tool-label">Steuersatz<select id="vatRate"><option value="19">19 %</option><option value="7">7 %</option></select></label>${action("Berechnen")}${resultBox()}`;
- break;
-
- case "converter":
- html=`<h3>Einheiten umrechnen</h3>${field("Wert","convertValue","1","number")}<select id="convertType"><option value="km-mi">Kilometer → Meilen</option><option value="mi-km">Meilen → Kilometer</option><option value="kg-lb">Kilogramm → Pfund</option><option value="lb-kg">Pfund → Kilogramm</option><option value="cm-in">Zentimeter → Zoll</option><option value="in-cm">Zoll → Zentimeter</option></select>${action("Umrechnen")}${resultBox()}`;
- break;
-
- case "bmi":
- html=`<h3>BMI-Rechner</h3>${field("Gewicht kg","bmiWeight","70","number")}${field("Größe cm","bmiHeight","175","number")}${action("Berechnen")}${resultBox()}`;
- break;
-
- case "discount":
- html=`<h3>Rabattrechner</h3>${field("Preis €","discountPrice","100","number")}${field("Rabatt %","discountRate","20","number")}${action("Berechnen")}${resultBox()}`;
- break;
-
- case "json":
- html=`<h3>JSON Formatter</h3>${area("JSON","jsonInput",'{"name":"ToolForge"}')}${action("Formatieren")}${resultBox()}`;
- break;
-
- case "base64":
- html=`<h3>Base64</h3>${area("Text","baseInput")}<button class="primary-button" id="baseEncode">Kodieren</button><button class="secondary-button" id="baseDecode">Dekodieren</button>${resultBox()}`;
- break;
-
- case "url":
- html=`<h3>URL Encoder</h3>${area("Text","urlInput")}<button class="primary-button" id="urlEncode">Kodieren</button><button class="secondary-button" id="urlDecode">Dekodieren</button>${resultBox()}`;
- break;
-
- case "hash":
- html=`<h3>SHA-256</h3>${area("Text","hashInput")}${action("Hash erzeugen")}${resultBox()}`;
- break;
-
- case "slug":
- html=`<h3>Slug Generator</h3>${field("Text","slugInput","Mein toller Artikel")}${action("Erzeugen")}${resultBox()}`;
- break;
-
- case "uuid":
- html=`<h3>UUID Generator</h3>${action("UUID erzeugen")}${resultBox()}`;
- break;
-
- case "filesize":
- html=`<h3>Dateigrößen-Rechner</h3>${field("Wert","sizeInput","1024","number")}<select id="sizeUnit"><option>Bytes</option><option>KB</option><option>MB</option><option>GB</option></select>${action("Umrechnen")}${resultBox()}`;
- break;
-
- case "color":
- html=`<h3>Farb-Konverter</h3>${field("HEX-Farbe","colorInput","#6366ff")}${action("Umwandeln")}${resultBox()}`;
- break;
-
- case "qrcode":
- html=`<h3>QR-Code</h3>${field("Text oder URL","qrInput","https://example.com")}${action("Erstellen")}${resultBox()}`;
- break;
-
- case "gradient":
- html=`<h3>Gradient Generator</h3><input type="color" id="gradA" value="#6366f1"><input type="color" id="gradB" value="#ec4899">${action("Erstellen")}${resultBox()}`;
- break;
-
- case "password":
- html=`<h3>Passwort-Generator</h3>${field("Länge","passLength","16","number")}<label><input type="checkbox" id="passSymbols" checked> Sonderzeichen</label>${action("Erzeugen")}${resultBox()}`;
- break;
-
- case "date":
- html=`<h3>Datumsrechner</h3>${field("Startdatum","dateA","","date")}${field("Enddatum","dateB","","date")}${action("Berechnen")}${resultBox()}`;
- break;
-
- case "age":
- html=`<h3>Altersrechner</h3>${field("Geburtsdatum","birthDate","","date")}${action("Berechnen")}${resultBox()}`;
- break;
- }
-
- function resultBox(){return `<div class="tool-result" id="toolResult"></div>`}
-
- $("#modalTitle").textContent=t[1];
- $("#modalDescription").textContent=t[3];
- $("#modalContent").innerHTML=html;
- $("#toolModal").classList.add("active");
- $("#toolModal").setAttribute("aria-hidden","false");
-
- connectTool(id);
+    renderTools();
+  });
 }
 
-function connectTool(id){
- const bind=(button,fn)=>$("#"+button)?.addEventListener("click",fn);
- const run=fn=>bind("runTool",fn);
- const num=id=>Number($("#"+id)?.value);
-
- if(id==="todo"){
- let items=JSON.parse(localStorage.getItem("tf-todos")||"[]");
- const draw=()=>{
- $("#todoList").innerHTML=items.map((x,i)=>`<li><label><input type="checkbox" data-done="${i}" ${x.done?"checked":""}>${escapeHTML(x.text)}</label><button data-remove="${i}">✕</button></li>`).join("");
- localStorage.setItem("tf-todos",JSON.stringify(items));
- };
- draw();
- run(()=>{const v=$("#todoInput").value.trim();if(v){items.push({text:v,done:false});$("#todoInput").value="";draw()}});
- $("#todoList").addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(b){items.splice(+b.dataset.remove,1);draw()}});
- $("#todoList").addEventListener("change",e=>{const b=e.target.closest("[data-done]");if(b){items[+b.dataset.done].done=b.checked;draw()}});
- }
-
- if(id==="notes"){
- $("#notesInput").value=localStorage.getItem("tf-notes")||"";
- bind("saveNotes",()=>{localStorage.setItem("tf-notes",$("#notesInput").value);toast("Gespeichert!")});
- }
-
- if(id==="wordcounter"){
- const update=()=>{
- const s=$("#wordInput").value.trim();
- $("#wordStats").innerHTML=`
- <div>${s?s.split(/\s+/).length:0}<small>Wörter</small></div>
- <div>${$("#wordInput").value.length}<small>Zeichen</small></div>
- <div>${s?s.split(/[.!?]+/).filter(Boolean).length:0}<small>Sätze</small></div>`;
- };
- $("#wordInput").addEventListener("input",update);
- update();
- }
-
- if(id==="texteditor"){
- bind("upperText",()=>$("#editorInput").value=$("#editorInput").value.toUpperCase());
- bind("lowerText",()=>$("#editorInput").value=$("#editorInput").value.toLowerCase());
- bind("copyEditor",()=>navigator.clipboard.writeText($("#editorInput").value).then(()=>toast("Kopiert!")));
- }
-
- if(id==="calendar"){
- const d=new Date();
- const first=(new Date(d.getFullYear(),d.getMonth(),1).getDay()+6)%7;
- const days=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
- $("#calendarView").innerHTML=`<h4>${d.toLocaleDateString("de-DE",{month:"long",year:"numeric"})}</h4><div class="calendar-grid">${["Mo","Di","Mi","Do","Fr","Sa","So"].map(x=>`<b>${x}</b>`).join("")}${Array.from({length:first},()=>"<span></span>").join("")}${Array.from({length:days},(_,i)=>`<span>${i+1}</span>`).join("")}</div>`;
- }
-
- if(id==="textcompare")run(()=>result($("#compareA").value===$("#compareB").value?"Texte sind identisch.":"Texte unterscheiden sich."));
-
- if(id==="lorem")run(()=>{
- const count=Math.max(1,Math.min(20,num("loremCount")||3));
- $("#loremResult").value=Array.from({length:count},()=>"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.").join("\n\n");
- });
-
- if(id==="calculator")run(()=>{
- try{
- const s=$("#calcInput").value;
- if(!/^[\d+\-*/().%\s]+$/.test(s))throw Error();
- const v=Function('"use strict";return ('+s+')')();
- if(!Number.isFinite(v))throw Error();
- result("Ergebnis: <b>"+v+"</b>");
- }catch{result("Ungültige Rechnung.");}
- });
-
- if(id==="percentage")run(()=>result("Ergebnis: <b>"+(num("percentBase")*num("percentRate")/100).toLocaleString("de-DE")+"</b>"));
-
- if(id==="ruleofthree")run(()=>result("Ergebnis: <b>"+(num("ruleB")*num("ruleC")/num("ruleA")).toLocaleString("de-DE")+"</b>"));
-
- if(id==="average")run(()=>{
- const a=$("#averageInput").value.split(/[,\s;]+/).filter(Boolean).map(Number);
- if(!a.length||a.some(x=>!Number.isFinite(x)))return result("Bitte gültige Zahlen eingeben.");
- result("Durchschnitt: <b>"+(a.reduce((x,y)=>x+y,0)/a.length).toLocaleString("de-DE")+"</b>");
- });
-
- if(id==="vat")run(()=>{
- const n=num("vatAmount"),r=num("vatRate");
- result(`Netto: ${n.toFixed(2)} €<br>Brutto: <b>${(n*(1+r/100)).toFixed(2)} €</b><br>MwSt: ${(n*r/100).toFixed(2)} €`);
- });
-
- if(id==="converter")run(()=>{
- const v=num("convertValue");
- const factors={"km-mi":.621371,"mi-km":1.60934,"kg-lb":2.20462,"lb-kg":.453592,"cm-in":.393701,"in-cm":2.54};
- const k=$("#convertType").value;
- const value=factors[k]?v*factors[k]:v;
- result("Ergebnis: <b>"+value.toLocaleString("de-DE")+"</b>");
- });
-
- if(id==="bmi")run(()=>{
- const h=num("bmiHeight")/100,w=num("bmiWeight");
- if(h<=0||w<=0)return result("Bitte Werte eingeben.");
- result("BMI: <b>"+(w/(h*h)).toFixed(1)+"</b>");
- });
-
- if(id==="discount")run(()=>{
- const p=num("discountPrice"),r=num("discountRate");
- result("Neuer Preis: <b>"+(p*(1-r/100)).toFixed(2)+" €</b><br>Du sparst: "+(p*r/100).toFixed(2)+" €");
- });
-
- if(id==="json")run(()=>{
- try{result("<pre>"+escapeHTML(JSON.stringify(JSON.parse($("#jsonInput").value),null,2))+"</pre>");}
- catch{result("Ungültiges JSON.");}
- });
-
- if(id==="base64"){
- bind("baseEncode",()=>result(btoa(unescape(encodeURIComponent($("#baseInput").value)))));
- bind("baseDecode",()=>{try{result(escapeHTML(decodeURIComponent(escape(atob($("#baseInput").value)))));}catch{result("Ungültiger Base64-Text.");}});
- }
-
- if(id==="url"){
- bind("urlEncode",()=>result(escapeHTML(encodeURIComponent($("#urlInput").value))));
- bind("urlDecode",()=>{try{result(escapeHTML(decodeURIComponent($("#urlInput").value)));}catch{result("Ungültiger Text.");}});
- }
-
- if(id==="hash")run(async()=>{
- if(!crypto.subtle)return result("SHA-256 wird nicht unterstützt.");
- const data=new TextEncoder().encode($("#hashInput").value);
- const hash=await crypto.subtle.digest("SHA-256",data);
- result(Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,"0")).join(""));
- });
-
- if(id==="slug")run(()=>{
- const s=$("#slugInput").value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ß/g,"ss").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
- result(escapeHTML(s));
- });
-
- if(id==="uuid")run(()=>result(crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==="x"?r:(r&3|8)).toString(16)})));
-
- if(id==="filesize")run(()=>{
- const v=num("sizeInput"),u=$("#sizeUnit").value;
- const factor={Bytes:1,KB:1024,MB:1048576,GB:1073741824};
- result((v*factor[u]).toLocaleString("de-DE")+" Bytes<br>"+(v*factor[u]/1024).toLocaleString("de-DE")+" KB<br>"+(v*factor[u]/1048576).toLocaleString("de-DE")+" MB");
- });
-
- if(id==="color")run(()=>{
- let c=$("#colorInput").value.trim().replace("#","");
- if(!/^[0-9a-f]{6}$/i.test(c))return result("Bitte eine gültige HEX-Farbe eingeben.");
- result(`HEX: #${c.toUpperCase()}<br>RGB: ${parseInt(c.slice(0,2),16)}, ${parseInt(c.slice(2,4),16)}, ${parseInt(c.slice(4,6),16)}`);
- });
-
- if(id==="qrcode")run(()=>{
- const v=$("#qrInput").value.trim();
- if(!v)return result("Bitte Text eingeben.");
- result(`<img alt="QR-Code" style="max-width:220px;width:100%" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(v)}">`);
- });
-
- if(id==="gradient")run(()=>{
- const css=`linear-gradient(135deg, ${$("#gradA").value}, ${$("#gradB").value})`;
- result(`<div style="height:100px;border-radius:12px;background:${css}"></div><pre>${css}</pre><button id="copyGradient">CSS kopieren</button>`);
- bind("copyGradient",()=>navigator.clipboard.writeText(`background: ${css};`).then(()=>toast("Kopiert!")));
- });
-
- if(id==="password")run(()=>{
- const length=Math.max(8,Math.min(128,num("passLength")||16));
- const chars="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"+($("#passSymbols").checked?"!@#$%&*_-+=":"");
- const random=new Uint32Array(length);
- crypto.getRandomValues(random);
- let p="";
- for(const n of random)p+=chars[n%chars.length];
- result(`<b>${escapeHTML(p)}</b><br><button id="copyPassword">Kopieren</button>`);
- bind("copyPassword",()=>navigator.clipboard.writeText(p).then(()=>toast("Kopiert!")));
- });
-
- if(id==="date")run(()=>{
- const a=new Date($("#dateA").value),b=new Date($("#dateB").value);
- if(isNaN(a)||isNaN(b))return result("Bitte beide Daten auswählen.");
- result("Differenz: <b>"+Math.abs(Math.round((b-a)/86400000))+" Tage</b>");
- });
-
- if(id==="age")run(()=>{
- const d=new Date($("#birthDate").value),n=new Date();
- if(isNaN(d)||d>n)return result("Bitte ein gültiges Geburtsdatum eingeben.");
- let age=n.getFullYear()-d.getFullYear();
- if(n.getMonth()<d.getMonth()||(n.getMonth()===d.getMonth()&&n.getDate()<d.getDate()))age--;
- result("Alter: <b>"+age+" Jahre</b>");
- });
-
- if(id==="timer"||id==="pomodoro"){
- let seconds=id==="timer"?0:1500;
- const display=$("#"+(id==="timer"?"timerDisplay":"pomoDisplay"));
- const paint=()=>display.textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");
- const reset=()=>{clearInterval(timerId);timerId=null;seconds=id==="timer"?0:1500;paint()};
- const start=()=>{
- if(timerId)return;
- if(id==="timer"&&seconds===0)seconds=Math.max(1,num("timerInput")||60);
- const end=Date.now()+seconds*1000;
- timerId=setInterval(()=>{
- seconds=Math.max(0,Math.ceil((end-Date.now())/1000));
- paint();
- if(seconds===0){clearInterval(timerId);timerId=null;toast("Zeit abgelaufen!");}
- },250);
- };
- paint();
- bind(id==="timer"?"startTimer":"pomoStart",start);
- bind(id==="timer"?"pauseTimer":"pomoReset",reset);
- if(id==="timer")bind("resetTimer",reset);
- }
+if (searchInput) {
+  searchInput.addEventListener("input", () => {
+    searchTerm = searchInput.value.trim().toLowerCase();
+    renderTools();
+  });
 }
 
-function resultBox(){return `<div class="tool-result" id="toolResult"></div>`}
-
-function closeTool(){
- clearInterval(timerId);
- timerId=null;
- $("#toolModal")?.classList.remove("active");
- $("#toolModal")?.setAttribute("aria-hidden","true");
- document.body.classList.remove("modal-open");
+if (sortSelect) {
+  sortSelect.addEventListener("change", renderTools);
 }
 
-$("#toolFilters")?.addEventListener("click",e=>{
- const b=e.target.closest("[data-filter]");
- if(!b)return;
- activeFilter=b.dataset.filter;
- $("#toolFilters").querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));
- $("#favoritesOnly")?.classList.remove("active");
- renderTools();
+$("#resetSearch")?.addEventListener("click", () => {
+  if (searchInput) searchInput.value = "";
+  searchTerm = "";
+  activeFilter = "all";
+
+  $$(".filter-button").forEach(button => {
+    button.classList.toggle("active", button.dataset.filter === "all");
+  });
+
+  renderTools();
 });
 
-$("#favoritesOnly")?.addEventListener("click",()=>{
- $("#favoritesOnly").classList.toggle("active");
- renderTools();
+$$(".category-card").forEach(card => {
+  card.addEventListener("click", () => {
+    const category = card.dataset.category;
+
+    activeFilter = category;
+    searchTerm = "";
+
+    if (searchInput) searchInput.value = "";
+
+    $$(".filter-button").forEach(button => {
+      button.classList.toggle("active", button.dataset.filter === category);
+    });
+
+    renderTools();
+    $("#tools")?.scrollIntoView({ behavior: "smooth" });
+  });
 });
 
-$("#toolSearch")?.addEventListener("input",renderTools);
-$("#sortTools")?.addEventListener("change",renderTools);
+/* -----------------------------------------------------
+   MODAL
+----------------------------------------------------- */
 
-$("#clearSearch")?.addEventListener("click",()=>{
- $("#toolSearch").value="";
- renderTools();
+function openTool(id) {
+  const tool = tools.find(item => item.id === id);
+  if (!tool || !modal) return;
+
+  activeTool = tool;
+
+  modalTitle.textContent = tool.name;
+  modalDescription.textContent = tool.description;
+  modalContent.innerHTML = "";
+
+  modal.classList.add("active");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+
+  renderToolInterface(tool);
+
+  closeModalButton?.focus();
+}
+
+function closeModal() {
+  if (!modal) return;
+
+  modal.classList.remove("active");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("modal-open");
+
+  activeTool = null;
+}
+
+closeModalButton?.addEventListener("click", closeModal);
+
+modal?.addEventListener("click", event => {
+  if (event.target === modal) closeModal();
 });
 
-$("#resetFilters")?.addEventListener("click",()=>{
- $("#toolSearch").value="";
- activeFilter="all";
- renderTools();
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && modal?.classList.contains("active")) {
+    closeModal();
+  }
 });
 
-$("#categories")?.addEventListener("click",e=>{
- const b=e.target.closest("[data-category]");
- if(b){
- activeFilter=b.dataset.category;
- renderTools();
- $("#tools")?.scrollIntoView({behavior:"smooth"});
- }
+/* -----------------------------------------------------
+   FORM HELPERS
+----------------------------------------------------- */
+
+function addField(label,placeholder = "",type = "text",value = "") {
+  const wrapper = document.createElement("label");
+  wrapper.className = "tool-label";
+  wrapper.append(document.createTextNode(label));
+
+  const input = document.createElement("input");
+  input.type = type;
+  input.placeholder = placeholder;
+  input.value = value;
+  input.autocomplete = "off";
+
+  wrapper.appendChild(input);
+  modalContent.appendChild(wrapper);
+
+  return input;
+}
+
+function addTextarea(label,placeholder = "",value = "") {
+  const wrapper = document.createElement("label");
+  wrapper.className = "tool-label";
+  wrapper.append(document.createTextNode(label));
+
+  const textarea = document.createElement("textarea");
+  textarea.placeholder = placeholder;
+  textarea.value = value;
+
+  wrapper.appendChild(textarea);
+  modalContent.appendChild(wrapper);
+
+  return textarea;
+}
+
+function addSelect(label,options) {
+  const wrapper = document.createElement("label");
+  wrapper.className = "tool-label";
+  wrapper.append(document.createTextNode(label));
+
+  const select = document.createElement("select");
+
+  options.forEach(option => {
+    const item = document.createElement("option");
+    item.value = option.value;
+    item.textContent = option.label;
+    select.appendChild(item);
+  });
+
+  wrapper.appendChild(select);
+  modalContent.appendChild(wrapper);
+
+  return select;
+}
+
+function addButton(label,callback,primary = true) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+
+  if (primary) button.className = "primary-button";
+
+  button.addEventListener("click", callback);
+  modalContent.appendChild(button);
+
+  return button;
+}
+
+function addResult() {
+  const result = document.createElement("div");
+  result.className = "tool-result";
+  result.setAttribute("aria-live","polite");
+  modalContent.appendChild(result);
+  return result;
+}
+
+function showResult(element,content) {
+  element.textContent = content;
+}
+
+function addCopyButton(text) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = "Ergebnis kopieren";
+
+  button.addEventListener("click", () => copyText(text));
+
+  modalContent.appendChild(button);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(String(text));
+    showToast("Erfolgreich kopiert!");
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = String(text);
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    area.select();
+
+    try {
+      document.execCommand("copy");
+      showToast("Erfolgreich kopiert!");
+    } catch {
+      showToast("Kopieren nicht möglich. Bitte manuell markieren.");
+    }
+
+    area.remove();
+  }
+}
+
+function getNumber(input,label) {
+  const value = Number(input.value.replace(",", "."));
+
+  if (input.value.trim() === "" || !Number.isFinite(value)) {
+    showToast(`Bitte gib eine gültige Zahl für ${label} ein.`);
+    input.focus();
+    return null;
+  }
+
+  return value;
+}
+
+function formatNumber(number) {
+  return new Intl.NumberFormat("de-DE", {
+    maximumFractionDigits: 8
+  }).format(number);
+}
+
+function showBigResult(result,value) {
+  result.innerHTML = "";
+
+  const display = document.createElement("div");
+  display.className = "big-result";
+  display.textContent = value;
+
+  result.appendChild(display);
+}
+
+/* -----------------------------------------------------
+   TOOL INTERFACES
+----------------------------------------------------- */
+
+function renderToolInterface(tool) {
+  const type = tool.type;
+
+  switch (type) {
+
+    /* TEXT: WORD COUNTER */
+    case "wordCounter": {
+      const text = addTextarea("Dein Text","Schreibe oder füge deinen Text hier ein...");
+      const result = addResult();
+
+      function update() {
+        const value = text.value;
+        const words = value.trim() ? value.trim().split(/\s+/).length : 0;
+        const chars = value.length;
+        const noSpaces = value.replace(/\s/g,"").length;
+        const sentences = value.split(/[.!?]+/).filter(part => part.trim()).length;
+        const paragraphs = value.split(/\n+/).filter(part => part.trim()).length;
+
+        result.innerHTML = `
+          <div class="stats-grid">
+            <div>${words}<small>Wörter</small></div>
+            <div>${chars}<small>Zeichen</small></div>
+            <div>${noSpaces}<small>Ohne Leerzeichen</small></div>
+            <div>${sentences}<small>Sätze</small></div>
+            <div>${paragraphs}<small>Absätze</small></div>
+            <div>${value ? Math.ceil(words / 200) : 0}<small>Min. Lesezeit</small></div>
+          </div>
+        `;
+      }
+
+      text.addEventListener("input",update);
+      update();
+      break;
+    }
+
+    /* TEXT: CASE CONVERTER */
+    case "caseConverter": {
+      const text = addTextarea("Dein Text","Gib deinen Text ein...");
+      const mode = addSelect("Schreibweise",[
+        {value:"upper",label:"GROSSBUCHSTABEN"},
+        {value:"lower",label:"kleinbuchstaben"},
+        {value:"title",label:"Jedes Wort Groß"},
+        {value:"sentence",label:"Satzanfang groß"}
+      ]);
+      const result = addResult();
+
+      addButton("Text umwandeln",() => {
+        let value = text.value;
+
+        if (mode.value === "upper") value = value.toUpperCase();
+        if (mode.value === "lower") value = value.toLowerCase();
+        if (mode.value === "title") {
+          value = value.toLowerCase().replace(/(^|\s)\S/g,char => char.toUpperCase());
+        }
+        if (mode.value === "sentence") {
+          value = value.toLowerCase().replace(/(^\s*\w|[.!?]\s*\w)/g,char => char.toUpperCase());
+        }
+
+        showResult(result,value);
+        addCopyButton(value);
+      });
+      break;
+    }
+
+    /* TEXT: REVERSE */
+    case "textReverser": {
+      const text = addTextarea("Dein Text","Schreibe etwas...");
+      const mode = addSelect("Umdrehen",[
+        {value:"all",label:"Gesamten Text umdrehen"},
+        {value:"words",label:"Wortreihenfolge umdrehen"}
+      ]);
+      const result = addResult();
+
+      addButton("Text umdrehen",() => {
+        const value = mode.value === "all"
+          ? [...text.value].reverse().join("")
+          : text.value.split(/\s+/).reverse().join(" ");
+
+        showResult(result,value);
+        addCopyButton(value);
+      });
+      break;
+    }
+
+    /* TEXT: REMOVE SPACES */
+    case "removeSpaces": {
+      const text = addTextarea("Dein Text","Text hier einfügen...");
+      const result = addResult();
+
+      addButton("Leerzeichen bereinigen",() => {
+        const value = text.value
+          .replace(/[ \t]+/g," ")
+          .replace(/\n{3,}/g,"\n\n")
+          .trim();
+
+        showResult(result,value);
+        addCopyButton(value);
+      });
+      break;
+    }
+
+    /* TEXT: REPLACE */
+    case "textReplace": {
+      const text = addTextarea("Ausgangstext","Dein Text...");
+      const search = addField("Gesuchtes Wort","Wort suchen");
+      const replacement = addField("Ersetzen durch","Neuer Text");
+      const result = addResult();
+
+      addButton("Text ersetzen",() => {
+        if (!search.value) {
+          showToast("Bitte gib einen Suchbegriff ein.");
+          return;
+        }
+
+        const escaped = search.value.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+        const value = text.value.replace(new RegExp(escaped,"gi"),replacement.value);
+
+        showResult(result,value);
+        addCopyButton(value);
+      });
+      break;
+    }
+
+    /* TEXT: SORT */
+    case "textSorter": {
+      const text = addTextarea("Zeilen","Schreibe jeden Eintrag in eine neue Zeile...");
+      const result = addResult();
+
+      const mode = addSelect("Sortierung",[
+        {value:"az",label:"A bis Z"},
+        {value:"za",label:"Z bis A"},
+        {value:"length",label:"Nach Länge"}
+      ]);
+
+      addButton("Sortieren",() => {
+        let lines = text.value.split(/\n/);
+
+        if (mode.value === "az") lines.sort((a,b) => a.localeCompare(b,"de"));
+        if (mode.value === "za") lines.sort((a,b) => b.localeCompare(a,"de"));
+        if (mode.value === "length") lines.sort((a,b) => a.length - b.length);
+
+        const value = lines.join("\n");
+        showResult(result,value);
+        addCopyButton(value);
+      });
+      break;
+    }
+
+    /* TEXT: CHARACTER LIMIT */
+    case "characterLimit": {
+      const text = addTextarea("Dein Text","Text eingeben...");
+      const limit = addField("Maximale Zeichen","z. B. 280","number","280");
+      const result = addResult();
+
+      function update() {
+        const max = Math.max(0,Number(limit.value) || 0);
+        const remaining = max - text.value.length;
+
+        result.textContent = `${text.value.length} / ${max} Zeichen. ${
+          remaining >= 0
+            ? `${remaining} Zeichen übrig.`
+            : `${Math.abs(remaining)} Zeichen zu viel!`
+        }`;
+      }
+
+      text.addEventListener("input",update);
+      limit.addEventListener("input",update);
+      update();
+      break;
+    }
+
+    /* CALCULATOR */
+    case "calculator": {
+      const first = addField("Erste Zahl","Zahl eingeben","number");
+      const operator = addSelect("Rechenart",[
+        {value:"+",label:"Addition (+)"},
+        {value:"-",label:"Subtraktion (−)"},
+        {value:"*",label:"Multiplikation (×)"},
+        {value:"/",label:"Division (÷)"}
+      ]);
+      const second = addField("Zweite Zahl","Zahl eingeben","number");
+      const result = addResult();
+
+      addButton("Berechnen",() => {
+        const a = getNumber(first,"erste Zahl");
+        if (a === null) return;
+
+        const b = getNumber(second,"zweite Zahl");
+        if (b === null) return;
+
+        if (operator.value === "/" && b === 0) {
+          showToast("Division durch null ist nicht möglich.");
+          return;
+        }
+
+        const operations = {
+          "+":a+b,
+          "-":a-b,
+          "*":a*b,
+          "/":a/b
+        };
+
+        const value = formatNumber(operations[operator.value]);
+        showBigResult(result,value);
+        addCopyButton(value);
+      });
+      break;
+    }
+
+    /* PERCENTAGE */
+    case "percentage": {
+      const percent = addField("Prozentsatz","z. B. 20","number");
+      const base = addField("Grundwert","z. B. 150","number");
+      const result = addResult();
+
+      addButton("Prozent berechnen",() => {
+        const p = getNumber(percent,"Prozentsatz");
+        if (p === null) return;
+
+        const b = getNumber(base,"Grundwert");
+        if (b === null) return;
+
+        const value = p / 100 * b;
+        const output = `${formatNumber(p)} % von ${formatNumber(b)} = ${formatNumber(value)}`;
+
+        showBigResult(result,formatNumber(value));
+        result.append(document.createTextNode(output));
+        addCopyButton(formatNumber(value));
+      });
+      break;
+    }
+
+    /* RULE OF THREE */
+    case "ruleOfThree": {
+      const a = addField("Wert A","z. B. 4","number");
+      const b = addField("Wert B","z. B. 10","number");
+      const c = addField("Wert C","z. B. 8","number");
+      const result = addResult();
+
+      addButton("Dreisatz lösen",() => {
+        const av = getNumber(a,"Wert A");
+        if (av === null) return;
+        const bv = getNumber(b,"Wert B");
+        if (bv === null) return;
+        const cv = getNumber(c,"Wert C");
+        if (cv === null) return;
+
+        if (av === 0) {
+          showToast("Wert A darf nicht null sein.");
+          return;
+        }
+
+        const value = bv * cv / av;
+        showBigResult(result,formatNumber(value));
+        result.append(document.createTextNode("Ergebnis des Dreisatzes"));
+        addCopyButton(formatNumber(value));
+      });
+      break;
+    }
+
+    /* AVERAGE */
+    case "average": {
+      const numbers = addTextarea("Deine Zahlen","Zahlen mit Komma oder Leerzeichen trennen...");
+      const result = addResult();
+
+      addButton("Durchschnitt berechnen",() => {
+        const values = numbers.value
+          .split(/[\s,;]+/)
+          .filter(Boolean)
+          .map(value => Number(value.replace(",",".")));
+
+        if (!values.length || values.some(value => !Number.isFinite(value))) {
+          showToast("Bitte gib gültige Zahlen ein.");
+          return;
+        }
+
+        const average = values.reduce((sum,value) => sum + value,0) / values.length;
+        showBigResult(result,formatNumber(average));
+        result.append(document.createTextNode(`Durchschnitt aus ${values.length} Zahlen`));
+        addCopyButton(formatNumber(average));
+      });
+      break;
+    }
+
+    /* DISCOUNT */
+    case "discount": {
+      const price = addField("Originalpreis in €","z. B. 100","number");
+      const discount = addField("Rabatt in %","z. B. 25","number");
+      const result = addResult();
+
+      addButton("Rabatt berechnen",() => {
+        const p = getNumber(price,"Originalpreis");
+        if (p === null) return;
+        const d = getNumber(discount,"Rabatt");
+        if (d === null) return;
+
+        if (p < 0 || d < 0 || d > 100) {
+          showToast("Bitte prüfe Preis und Rabatt.");
+          return;
+        }
+
+        const saving = p * d / 100;
+        const finalPrice = p - saving;
+
+        result.innerHTML = `
+          <div class="stats-grid">
+            <div>${formatNumber(finalPrice)} €<small>Neuer Preis</small></div>
+            <div>${formatNumber(saving)} €<small>Gespart</small></div>
+            <div>${formatNumber(d)} %<small>Rabatt</small></div>
+          </div>
+        `;
+
+        addCopyButton(`${formatNumber(finalPrice)} €`);
+      });
+      break;
+    }
+
+    /* RANDOM NUMBER */
+    case "randomNumber": {
+      const min = addField("Kleinste Zahl","z. B. 1","number","1");
+      const max = addField("Größte Zahl","z. B. 100","number","100");
+      const result = addResult();
+
+      addButton("Zufallszahl erzeugen",() => {
+        const a = getNumber(min,"Mindestwert");
+        if (a === null) return;
+        const b = getNumber(max,"Maximalwert");
+        if (b === null) return;
+
+        if (!Number.isInteger(a) || !Number.isInteger(b) || a > b) {
+          showToast("Bitte gültige ganze Zahlen eingeben.");
+          return;
+        }
+
+        const value = cryptoRandomInt(a,b);
+        showBigResult(result,String(value));
+        addCopyButton(value);
+      });
+      break;
+    }
+
+    /* PASSWORD GENERATOR */
+    case "password": {
+      const length = addField("Passwortlänge","z. B. 16","number","16");
+      const upper = addCheckbox("Großbuchstaben verwenden",true);
+      const lower = addCheckbox("Kleinbuchstaben verwenden",true);
+      const digits = addCheckbox("Zahlen verwenden",true);
+      const symbols = addCheckbox("Sonderzeichen verwenden",true);
+      const result = addResult();
+
+      addButton("Passwort generieren",() => {
+        const size = Number(length.value);
+
+        if (!Number.isInteger(size) || size < 4 || size > 128) {
+          showToast("Bitte eine Länge zwischen 4 und 128 wählen.");
+          return;
+        }
+
+        let chars = "";
+        if (upper.checked) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        if (lower.checked) chars += "abcdefghijklmnopqrstuvwxyz";
+        if (digits.checked) chars += "0123456789";
+        if (symbols.checked) chars += "!@#$%&*+-_=.?";
+
+        if (!chars) {
+          showToast("Wähle mindestens eine Zeichenart.");
+          return;
+        }
+
+        const password = randomString(chars,size);
+        showBigResult(result,password);
+        addCopyButton(password);
+      });
+      break;
+    }
+
+    /* USERNAME */
+    case "username": {
+      const wordOne = [
+        "Shadow","Pixel","Turbo","Neon","Cosmic","Silent","Ultra",
+        "Lucky","Frozen","Golden","Cyber","Mystic","Rapid","Nova"
+      ];
+      const wordTwo = [
+        "Wolf","Dragon","Ninja","Tiger","Phoenix","Storm","Fox",
+        "Legend","Knight","Rider","Star","Ghost","Hunter","Spark"
+      ];
+
+      const result = addResult();
+
+      addButton("Namen generieren",() => {
+        const name = `${randomItem(wordOne)}${randomItem(wordTwo)}${cryptoRandomInt(10,9999)}`;
+        showBigResult(result,name);
+        addCopyButton(name);
+      });
+      break;
+    }
+
+    /* DICE */
+    case "dice": {
+      const count = addField("Anzahl der Würfel","1 bis 10","number","1");
+      const sides = addSelect("Würfeltyp",[
+        {value:"4",label:"W4"},
+        {value:"6",label:"W6"},
+        {value:"8",label:"W8"},
+        {value:"10",label:"W10"},
+        {value:"12",label:"W12"},
+        {value:"20",label:"W20"}
+      ]);
+      const result = addResult();
+
+      addButton("Würfeln",() => {
+        const amount = Number(count.value);
+
+        if (!Number.isInteger(amount) || amount < 1 || amount > 10) {
+          showToast("Bitte 1 bis 10 Würfel auswählen.");
+          return;
+        }
+
+        const values = Array.from(
+          {length:amount},
+          () => cryptoRandomInt(1,Number(sides.value))
+        );
+
+        const total = values.reduce((sum,value) => sum + value,0);
+        showBigResult(result,values.join(" + "));
+        result.append(document.createTextNode(`Gesamt: ${total}`));
+        addCopyButton(values.join(", "));
+      });
+      break;
+    }
+
+    /* LOTTERY */
+    case "lottery": {
+      const options = addTextarea("Deine Auswahl","Jede Möglichkeit in eine eigene Zeile...");
+      const result = addResult();
+
+      addButton("Zufällig auswählen",() => {
+        const values = options.value.split("\n").map(v => v.trim()).filter(Boolean);
+
+        if (values.length < 2) {
+          showToast("Bitte mindestens zwei Möglichkeiten eingeben.");
+          return;
+        }
+
+        const chosen = randomItem(values);
+        showBigResult(result,chosen);
+        addCopyButton(chosen);
+      });
+      break;
+    }
+
+    /* COLOR GENERATOR */
+    case "colorGenerator": {
+      const result = addResult();
+
+      addButton("Neue Farbe erzeugen",() => {
+        const color = randomHex();
+        result.innerHTML = "";
+
+        const preview = document.createElement("div");
+        preview.style.cssText = `
+          height:130px;
+          border-radius:14px;
+          background:${color};
+          margin-bottom:12px;
+          border:1px solid rgba(255,255,255,.2);
+        `;
+
+        const code = document.createElement("strong");
+        code.className = "big-result";
+        code.textContent = color;
+
+        result.append(preview,code);
+        addCopyButton(color);
+      });
+      break;
+    }
+
+    /* GRADIENT GENERATOR */
+    case "gradientGenerator": {
+      const result = addResult();
+
+      addButton("Verlauf generieren",() => {
+        const first = randomHex();
+        const second = randomHex();
+        const angle = cryptoRandomInt(0,359);
+        const gradient = `linear-gradient(${angle}deg, ${first}, ${second})`;
+
+        result.innerHTML = "";
+
+        const preview = document.createElement("div");
+        preview.style.cssText = `
+          height:150px;
+          border-radius:14px;
+          background:${gradient};
+          margin-bottom:12px;
+        `;
+
+        const code = document.createElement("p");
+        code.textContent = gradient;
+
+        result.append(preview,code);
+        addCopyButton(`background: ${gradient};`);
+      });
+      break;
+    }
+
+    /* HEX CONVERTER */
+    case "hexConverter": {
+      const hex = addField("HEX-Farbcode","#a78bfa","text","#a78bfa");
+      const result = addResult();
+
+      addButton("In RGB umwandeln",() => {
+        const value = hex.value.trim().replace("#","");
+        if (!/^[0-9a-fA-F]{6}$/.test(value)) {
+          showToast("Bitte einen gültigen 6-stelligen HEX-Code eingeben.");
+          return;
+        }
+
+        const r = parseInt(value.slice(0,2),16);
+        const g = parseInt(value.slice(2,4),16);
+        const b = parseInt(value.slice(4,6),16);
+        const rgb = `rgb(${r}, ${g}, ${b})`;
+
+        result.innerHTML = "";
+
+        const preview = document.createElement("div");
+        preview.style.cssText = `
+          height:100px;
+          border-radius:12px;
+          background:#${value};
+          margin-bottom:12px;
+        `;
+
+        const output = document.createElement("p");
+        output.textContent = `HEX: #${value.toUpperCase()} | RGB: ${rgb}`;
+
+        result.append(preview,output);
+        addCopyButton(rgb);
+      });
+      break;
+    }
+
+    /* JSON FORMATTER */
+    case "jsonFormatter": {
+      const text = addTextarea("JSON-Daten",'{"name":"ToolForge","aktiv":true}');
+      const result = addResult();
+
+      addButton("JSON formatieren",() => {
+        try {
+          const parsed = JSON.parse(text.value);
+          const formatted = JSON.stringify(parsed,null,2);
+          showResult(result,formatted);
+          addCopyButton(formatted);
+        } catch (error) {
+          showResult(result,`Ungültiges JSON: ${error.message}`);
+        }
+      });
+      break;
+    }
+
+    /* BASE64 */
+    case "base64": {
+      const text = addTextarea("Dein Text","Text eingeben...");
+      const mode = addSelect("Aktion",[
+        {value:"encode",label:"Text zu Base64"},
+        {value:"decode",label:"Base64 zu Text"}
+      ]);
+      const result = addResult();
+
+      addButton("Umwandeln",() => {
+        try {
+          let output;
+
+          if (mode.value === "encode") {
+            const bytes = new TextEncoder().encode(text.value);
+            let binary = "";
+            bytes.forEach(byte => binary += String.fromCharCode(byte));
+            output = btoa(binary);
+          } else {
+            const binary = atob(text.value.trim());
+            const bytes = Uint8Array.from(binary,char => char.charCodeAt(0));
+            output = new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+          }
+
+          showResult(result,output);
+          addCopyButton(output);
+        } catch {
+          showResult(result,"Die Eingabe konnte nicht umgewandelt werden.");
+        }
+      });
+      break;
+    }
+
+    /* URL ENCODER */
+    case "urlEncoder": {
+      const text = addTextarea("Dein Text oder deine URL","Text eingeben...");
+      const mode = addSelect("Aktion",[
+        {value:"encode",label:"URL kodieren"},
+        {value:"decode",label:"URL dekodieren"}
+      ]);
+      const result = addResult();
+
+      addButton("Umwandeln",() => {
+        try {
+          const output = mode.value === "encode"
+            ? encodeURIComponent(text.value)
+            : decodeURIComponent(text.value);
+
+          showResult(result,output);
+          addCopyButton(output);
+        } catch {
+          showResult(result,"Die Eingabe ist ungültig.");
+        }
+      });
+      break;
+    }
+
+    /* HTML ESCAPE */
+    case "htmlEscape": {
+      const text = addTextarea("Dein HTML-Text","<h1>Hallo Welt</h1>");
+      const result = addResult();
+
+      addButton("HTML kodieren",() => {
+        const output = text.value
+          .replace(/&/g,"&amp;")
+          .replace(/</g,"&lt;")
+          .replace(/>/g,"&gt;")
+          .replace(/"/g,"&quot;")
+          .replace(/'/g,"&#39;");
+
+        showResult(result,output);
+        addCopyButton(output);
+      });
+      break;
+    }
+
+    /* UNIT CONVERTER */
+    case "unitConverter": {
+      const category = addSelect("Kategorie",[
+        {value:"length",label:"Länge"},
+        {value:"weight",label:"Gewicht"},
+        {value:"temperature",label:"Temperatur"}
+      ]);
+
+      const amount = addField("Wert","Zahl eingeben","number","1");
+      const from = addSelect("Von",[]);
+      const to = addSelect("Nach",[]);
+      const result = addResult();
+
+      const unitSets = {
+        length:[
+          {value:"mm",label:"Millimeter"},
+          {value:"cm",label:"Zentimeter"},
+          {value:"m",label:"Meter"},
+          {value:"km",label:"Kilometer"},
+          {value:"inch",label:"Zoll"},
+          {value:"ft",label:"Fuß"}
+        ],
+        weight:[
+          {value:"mg",label:"Milligramm"},
+          {value:"g",label:"Gramm"},
+          {value:"kg",label:"Kilogramm"},
+          {value:"t",label:"Tonne"},
+          {value:"lb",label:"Pfund"}
+        ],
+        temperature:[
+          {value:"C",label:"Celsius"},
+          {value:"F",label:"Fahrenheit"},
+          {value:"K",label:"Kelvin"}
+        ]
+      };
+
+      function updateUnits() {
+        const units = unitSets[category.value];
+
+        [from,to].forEach(select => {
+          select.innerHTML = "";
+
+          units.forEach(unit => {
+            const option = document.createElement("option");
+            option.value = unit.value;
+            option.textContent = unit.label;
+            select.appendChild(option);
+          });
+        });
+
+        if (to.options.length > 1) to.selectedIndex = 1;
+      }
+
+      category.addEventListener("change",updateUnits);
+      updateUnits();
+
+      addButton("Umrechnen",() => {
+        const value = getNumber(amount,"Wert");
+        if (value === null) return;
+
+        let output;
+
+        if (category.value === "length") {
+          const factors = {
+            mm:.001,cm:.01,m:1,km:1000,inch:.0254,ft:.3048
+          };
+
+          output = value * factors[from.value] / factors[to.value];
+        }
+
+        if (category.value === "weight") {
+          const factors = {
+            mg:.000001,g:.001,kg:1,t:1000,lb:.45359237
+          };
+
+          output = value * factors[from.value] / factors[to.value];
+        }
+
+        if (category.value === "temperature") {
+          let celsius = value;
+
+          if (from.value === "F") celsius = (value - 32) * 5/9;
+          if (from.value === "K") celsius = value - 273.15;
+
+          if (to.value === "C") output = celsius;
+          if (to.value === "F") output = celsius * 9/5 + 32;
+          if (to.value === "K") output = celsius + 273.15;
+        }
+
+        const formatted = formatNumber(output);
+        showBigResult(result,formatted);
+        addCopyButton(formatted);
+      });
+      break;
+    }
+
+    /* STOPWATCH */
+    case "stopwatch": {
+      const result = addResult();
+      let elapsed = 0;
+      let startedAt = null;
+      let timer = null;
+
+      const display = document.createElement("div");
+      display.className = "big-result";
+      display.textContent = "00:00.0";
+      result.appendChild(display);
+
+      function formatTime(ms) {
+        const minutes = Math.floor(ms / 60000);
+        const seconds = Math.floor(ms / 1000) % 60;
+        const tenths = Math.floor(ms / 100) % 10;
+
+        return `${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}.${tenths}`;
+      }
+
+      addButton("Start / Weiter",() => {
+        if (timer) return;
+
+        startedAt = Date.now() - elapsed;
+
+        timer = setInterval(() => {
+          elapsed = Date.now() - startedAt;
+          display.textContent = formatTime(elapsed);
+        },50);
+      });
+
+      addButton("Stop",() => {
+        if (!timer) return;
+
+        clearInterval(timer);
+        timer = null;
+        elapsed = Date.now() - startedAt;
+      },false);
+
+      addButton("Zurücksetzen",() => {
+        if (timer) clearInterval(timer);
+        timer = null;
+        elapsed = 0;
+        display.textContent = "00:00.0";
+      },false);
+
+      modal.addEventListener("toolforge-close",() => {
+        if (timer) clearInterval(timer);
+      },{once:true});
+
+      break;
+    }
+
+    /* COUNTDOWN */
+    case "countdown": {
+      const minutes = addField("Minuten","z. B. 5","number","1");
+      const result = addResult();
+
+      let interval = null;
+      let remaining = 0;
+
+      const display = document.createElement("div");
+      display.className = "big-result";
+      display.textContent = "01:00";
+      result.appendChild(display);
+
+      function updateDisplay() {
+        const min = Math.floor(remaining / 60);
+        const sec = remaining % 60;
+        display.textContent = `${String(min).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+      }
+
+      addButton("Countdown starten",() => {
+        if (interval) return;
+
+        if (remaining <= 0) {
+          const value = Number(minutes.value);
+
+          if (!Number.isInteger(value) || value < 1 || value > 1440) {
+            showToast("Bitte 1 bis 1440 Minuten eingeben.");
+            return;
+          }
+
+          remaining = value * 60;
+          updateDisplay();
+        }
+
+        interval = setInterval(() => {
+          remaining--;
+          updateDisplay();
+
+          if (remaining <= 0) {
+            clearInterval(interval);
+            interval = null;
+            showToast("Countdown beendet!");
+          }
+        },1000);
+      });
+
+      addButton("Pausieren",() => {
+        if (interval) clearInterval(interval);
+        interval = null;
+      },false);
+
+      addButton("Zurücksetzen",() => {
+        if (interval) clearInterval(interval);
+        interval = null;
+        remaining = 0;
+        display.textContent = "00:00";
+      },false);
+
+      modal.addEventListener("toolforge-close",() => {
+        if (interval) clearInterval(interval);
+      },{once:true});
+
+      break;
+    }
+
+    /* DATE CALCULATOR */
+    case "dateCalculator": {
+      const start = addField("Startdatum","","date");
+      const end = addField("Enddatum","","date");
+      const result = addResult();
+
+      const today = new Date();
+      const isoToday = today.toISOString().slice(0,10);
+
+      start.value = isoToday;
+      end.value = isoToday;
+
+      addButton("Tage berechnen",() => {
+        if (!start.value || !end.value) {
+          showToast("Bitte beide Daten auswählen.");
+          return;
+        }
+
+        const first = new Date(`${start.value}T12:00:00`);
+        const second = new Date(`${end.value}T12:00:00`);
+
+        const days = Math.round(Math.abs(second - first) / 86400000);
+
+        showBigResult(result,`${days} Tage`);
+        addCopyButton(`${days} Tage`);
+      });
+      break;
+    }
+
+    /* BMI */
+    case "bmi": {
+      const weight = addField("Gewicht in kg","z. B. 70","number");
+      const height = addField("Größe in cm","z. B. 175","number");
+      const result = addResult();
+
+      addButton("BMI berechnen",() => {
+        const w = getNumber(weight,"Gewicht");
+        if (w === null) return;
+        const h = getNumber(height,"Größe");
+        if (h === null) return;
+
+        if (w <= 0 || h <= 0) {
+          showToast("Bitte positive Werte eingeben.");
+          return;
+        }
+
+        const bmi = w / ((h/100) ** 2);
+        let category = "Bitte beachte: Der BMI ist nur ein grober Richtwert.";
+
+        if (bmi < 18.5) category = "Unter 18,5";
+        else if (bmi < 25) category = "18,5 bis 24,9";
+        else if (bmi < 30) category = "25 bis 29,9";
+        else category = "30 oder höher";
+
+        showBigResult(result,formatNumber(bmi));
+        result.append(document.createTextNode(category));
+        const note = document.createElement("p");
+        note.textContent = "Der BMI ist bei Kindern und Jugendlichen nicht wie bei Erwachsenen zu interpretieren. Dieser Rechner ist daher nur eine allgemeine Rechenhilfe.";
+        result.appendChild(note);
+      });
+      break;
+    }
+
+    default:
+      modalContent.textContent = "Dieses Tool ist noch nicht verfügbar.";
+  }
+}
+
+/* -----------------------------------------------------
+   CHECKBOX HELPER
+----------------------------------------------------- */
+
+function addCheckbox(label,checked) {
+  const wrapper = document.createElement("label");
+  wrapper.className = "tool-label";
+  wrapper.style.display = "flex";
+  wrapper.style.alignItems = "center";
+  wrapper.style.gap = "10px";
+
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = checked;
+
+  wrapper.append(input,document.createTextNode(label));
+  modalContent.appendChild(wrapper);
+
+  return input;
+}
+
+/* -----------------------------------------------------
+   RANDOM HELPERS
+----------------------------------------------------- */
+
+function randomItem(array) {
+  return array[cryptoRandomInt(0,array.length - 1)];
+}
+
+function cryptoRandomInt(min,max) {
+  const range = max - min + 1;
+
+  if (!Number.isSafeInteger(range) || range <= 0) {
+    return Math.floor(Math.random() * range) + min;
+  }
+
+  if (window.crypto?.getRandomValues) {
+    const array = new Uint32Array(1);
+    const limit = Math.floor(4294967296 / range) * range;
+
+    let value;
+
+    do {
+      crypto.getRandomValues(array);
+      value = array[0];
+    } while (value >= limit);
+
+    return min + value % range;
+  }
+
+  return Math.floor(Math.random() * range) + min;
+}
+
+function randomString(characters,length) {
+  let output = "";
+
+  for (let i = 0; i < length; i++) {
+    output += characters[cryptoRandomInt(0,characters.length - 1)];
+  }
+
+  return output;
+}
+
+function randomHex() {
+  return "#" + randomString("0123456789ABCDEF",6);
+}
+
+/* -----------------------------------------------------
+   THEME SWITCH
+----------------------------------------------------- */
+
+const themeToggle = $("#themeToggle");
+
+function setTheme(theme) {
+  document.body.classList.toggle("light",theme === "light");
+
+  if (themeToggle) {
+    themeToggle.textContent = theme === "light" ? "☾" : "☼";
+    themeToggle.title = theme === "light" ? "Dunkles Design" : "Helles Design";
+  }
+
+  try {
+    localStorage.setItem("toolforge-theme",theme);
+  } catch {}
+}
+
+let savedTheme = "dark";
+
+try {
+  savedTheme = localStorage.getItem("toolforge-theme") || "dark";
+} catch {}
+
+setTheme(savedTheme);
+
+themeToggle?.addEventListener("click",() => {
+  const next = document.body.classList.contains("light") ? "dark" : "light";
+  setTheme(next);
 });
 
-$("#toolsGrid")?.addEventListener("click",e=>{
- const fav=e.target.closest("[data-favorite]");
- if(fav){
- const id=fav.dataset.favorite;
- favorites.has(id)?favorites.delete(id):favorites.add(id);
- localStorage.setItem("tf-favorites",JSON.stringify([...favorites]));
- renderTools();
- return;
- }
- const open=e.target.closest("[data-open]");
- if(open)openTool(open.dataset.open);
+/* -----------------------------------------------------
+   MOBILE MENU
+----------------------------------------------------- */
+
+const menuToggle = $("#menuToggle");
+const header = $(".header");
+
+menuToggle?.addEventListener("click",() => {
+  const isOpen = header.classList.toggle("menu-open");
+  menuToggle.setAttribute("aria-expanded",String(isOpen));
 });
 
-$("#themeToggle")?.addEventListener("click",()=>{
- document.body.classList.toggle("light");
- localStorage.setItem("tf-theme",document.body.classList.contains("light")?"light":"dark");
+$$(".main-nav a").forEach(link => {
+  link.addEventListener("click",() => {
+    header?.classList.remove("menu-open");
+    menuToggle?.setAttribute("aria-expanded","false");
+  });
 });
 
-if(localStorage.getItem("tf-theme")==="light")document.body.classList.add("light");
+/* -----------------------------------------------------
+   BACK TO TOP
+----------------------------------------------------- */
 
-$("#closeModal")?.addEventListener("click",closeTool);
-$("#toolModal")?.addEventListener("click",e=>{if(e.target.id==="toolModal")closeTool()});
+const backToTop = $("#backToTop");
 
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTool()});
+window.addEventListener("scroll",() => {
+  if (!backToTop) return;
+  backToTop.classList.toggle("show",window.scrollY > 500);
+},{passive:true});
 
-$("#menuToggle")?.addEventListener("click",()=>$(".header")?.classList.toggle("menu-open"));
-
-window.addEventListener("scroll",()=>{
- $("#backToTop")?.classList.toggle("show",window.scrollY>500);
+backToTop?.addEventListener("click",() => {
+  window.scrollTo({top:0,behavior:"smooth"});
 });
 
-$("#backToTop")?.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+/* -----------------------------------------------------
+   KEYBOARD SHORTCUTS
+----------------------------------------------------- */
 
-if($("#currentYear"))$("#currentYear").textContent=new Date().getFullYear();
+document.addEventListener("keydown",event => {
+  const target = event.target;
+  const typing = target instanceof HTMLInputElement ||
+                 target instanceof HTMLTextAreaElement ||
+                 target instanceof HTMLSelectElement;
+
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    searchInput?.focus();
+    $("#tools")?.scrollIntoView({behavior:"smooth"});
+  }
+
+  if (event.key === "/" && !typing) {
+    event.preventDefault();
+    searchInput?.focus();
+    $("#tools")?.scrollIntoView({behavior:"smooth"});
+  }
+});
+
+/* -----------------------------------------------------
+   FOOTER YEAR
+----------------------------------------------------- */
+
+const currentYear = $("#currentYear");
+
+if (currentYear) {
+  currentYear.textContent = new Date().getFullYear();
+}
+
+/* -----------------------------------------------------
+   MODAL TIMER CLEANUP
+----------------------------------------------------- */
+
+const originalCloseModal = closeModal;
+
+function closeModalAndCleanup() {
+  modal?.dispatchEvent(new Event("toolforge-close"));
+  originalCloseModal();
+}
+
+/* Replace modal close actions with cleanup-aware version. */
+closeModalButton?.removeEventListener("click",closeModal);
+closeModalButton?.addEventListener("click",closeModalAndCleanup);
+
+modal?.addEventListener("click",event => {
+  if (event.target === modal) closeModalAndCleanup();
+});
+
+/* -----------------------------------------------------
+   START
+----------------------------------------------------- */
 
 renderTools();
 
-})();
+console.log("✦ ToolForge 2.0 erfolgreich gestartet.");
+console.log(`${tools.length} Tools geladen.`);
