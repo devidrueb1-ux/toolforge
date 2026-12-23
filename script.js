@@ -2,2566 +2,1436 @@
 "use strict";
 
 /* =========================================================
-   TOOLFORGE — APPLICATION ENGINE
-   Learn. Create. Achieve.
+   LERNWERK — APPLICATION CORE
+   Version 1.0
    ========================================================= */
 
-const $ = (selector, root = document) => root.querySelector(selector);
-const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const Lernwerk = (() => {
+  const STORAGE_KEY = "lernwerk_data_v1";
+  const THEME_KEY = "lernwerk_theme";
 
-const STORAGE = {
-  favorites: "toolforge-favorites",
-  theme: "toolforge-theme",
-  flashcards: "toolforge-flashcards",
-  planner: "toolforge-planner",
-  ideas: "toolforge-ideas"
-};
-
-function loadStorage(key, fallback) {
-  try {
-    const value = localStorage.getItem(key);
-    return value ? JSON.parse(value) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveStorage(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    showToast("Speichern im Browser nicht möglich.");
-  }
-}
-
-let favorites = loadStorage(STORAGE.favorites, []);
-let activeFilter = "all";
-let searchTerm = "";
-let activePage = "dashboard";
-let activeTool = null;
-let featureCleanup = null;
-
-const toolsGrid = $("#toolsGrid");
-const searchInput = $("#toolSearch");
-const sortSelect = $("#sortTools");
-const filtersContainer = $("#toolFilters");
-const visibleCount = $("#visibleToolCount");
-const noResults = $("#noResults");
-
-const modal = $("#toolModal");
-const modalTitle = $("#modalTitle");
-const modalDescription = $("#modalDescription");
-const modalContent = $("#modalContent");
-
-const featureModal = $("#featureModal");
-const featureModalTitle = $("#featureModalTitle");
-const featureModalDescription = $("#featureModalDescription");
-const featureModalContent = $("#featureModalContent");
-
-const toastContainer = $("#toastContainer");
-
-/* =========================================================
-   TOOL DATABASE — 29 TOOLS
-   ========================================================= */
-
-const tools = [
-  {
-    id: "word-counter",
-    name: "Wortzähler",
-    description: "Zähle Wörter, Zeichen, Sätze und Absätze.",
-    category: "text",
-    icon: "Aa",
-    popular: 100,
-    type: "wordCounter"
-  },
-  {
-    id: "case-converter",
-    name: "Groß- und Kleinschreibung",
-    description: "Ändere die Schreibweise deines Textes.",
-    category: "text",
-    icon: "Aa",
-    popular: 95,
-    type: "caseConverter"
-  },
-  {
-    id: "text-reverser",
-    name: "Text umdrehen",
-    description: "Drehe Wörter oder ganze Texte um.",
-    category: "text",
-    icon: "↔",
-    popular: 85,
-    type: "textReverser"
-  },
-  {
-    id: "remove-spaces",
-    name: "Leerzeichen entfernen",
-    description: "Entferne überflüssige Leerzeichen und Zeilen.",
-    category: "text",
-    icon: "␣",
-    popular: 80,
-    type: "removeSpaces"
-  },
-  {
-    id: "text-replace",
-    name: "Text ersetzen",
-    description: "Finde Wörter und ersetze sie automatisch.",
-    category: "text",
-    icon: "⇄",
-    popular: 90,
-    type: "textReplace"
-  },
-  {
-    id: "text-sorter",
-    name: "Text sortieren",
-    description: "Sortiere deine Zeilen alphabetisch.",
-    category: "text",
-    icon: "☷",
-    popular: 70,
-    type: "textSorter"
-  },
-  {
-    id: "character-limit",
-    name: "Zeichen-Limit",
-    description: "Prüfe, ob dein Text ein Zeichenlimit einhält.",
-    category: "text",
-    icon: "⌗",
-    popular: 75,
-    type: "characterLimit"
-  },
-  {
-    id: "calculator",
-    name: "Taschenrechner",
-    description: "Berechne mathematische Aufgaben.",
-    category: "calculator",
-    icon: "＋",
-    popular: 100,
-    type: "calculator"
-  },
-  {
-    id: "percentage",
-    name: "Prozentrechner",
-    description: "Berechne Prozente und Prozentänderungen.",
-    category: "calculator",
-    icon: "%",
-    popular: 98,
-    type: "percentage"
-  },
-  {
-    id: "rule-of-three",
-    name: "Dreisatz-Rechner",
-    description: "Löse proportionale Aufgaben.",
-    category: "calculator",
-    icon: "∝",
-    popular: 90,
-    type: "ruleOfThree"
-  },
-  {
-    id: "average",
-    name: "Durchschnittsrechner",
-    description: "Berechne den Mittelwert mehrerer Zahlen.",
-    category: "calculator",
-    icon: "∑",
-    popular: 88,
-    type: "average"
-  },
-  {
-    id: "discount",
-    name: "Rabattrechner",
-    description: "Berechne reduzierte Preise und Ersparnisse.",
-    category: "calculator",
-    icon: "€",
-    popular: 92,
-    type: "discount"
-  },
-  {
-    id: "random-number",
-    name: "Zufallszahl",
-    description: "Erzeuge eine zufällige Zahl.",
-    category: "generator",
-    icon: "⚄",
-    popular: 85,
-    type: "randomNumber"
-  },
-  {
-    id: "password",
-    name: "Passwortgenerator",
-    description: "Erstelle starke zufällige Passwörter.",
-    category: "generator",
-    icon: "🔐",
-    popular: 100,
-    type: "password"
-  },
-  {
-    id: "username",
-    name: "Namensgenerator",
-    description: "Generiere kreative Benutzernamen.",
-    category: "generator",
-    icon: "✦",
-    popular: 87,
-    type: "username"
-  },
-  {
-    id: "dice",
-    name: "Würfel",
-    description: "Würfle eine oder mehrere Würfelzahlen.",
-    category: "generator",
-    icon: "⚄",
-    popular: 80,
-    type: "dice"
-  },
-  {
-    id: "lottery",
-    name: "Zufalls-Auswahl",
-    description: "Lass den Zufall aus Optionen wählen.",
-    category: "generator",
-    icon: "🎯",
-    popular: 75,
-    type: "lottery"
-  },
-  {
-    id: "color-generator",
-    name: "Farb-Generator",
-    description: "Erzeuge zufällige Farben.",
-    category: "design",
-    icon: "🎨",
-    popular: 90,
-    type: "colorGenerator"
-  },
-  {
-    id: "gradient-generator",
-    name: "Gradient-Generator",
-    description: "Erstelle Farbverläufe.",
-    category: "design",
-    icon: "◈",
-    popular: 89,
-    type: "gradientGenerator"
-  },
-  {
-    id: "hex-converter",
-    name: "HEX-Farbkonverter",
-    description: "Wandle HEX-Farben in RGB um.",
-    category: "design",
-    icon: "▣",
-    popular: 75,
-    type: "hexConverter"
-  },
-  {
-    id: "json-formatter",
-    name: "JSON-Formatierer",
-    description: "Formatiere und überprüfe JSON-Daten.",
-    category: "developer",
-    icon: "{ }",
-    popular: 95,
-    type: "jsonFormatter"
-  },
-  {
-    id: "base64",
-    name: "Base64-Konverter",
-    description: "Kodiere und dekodiere Base64-Texte.",
-    category: "developer",
-    icon: "64",
-    popular: 85,
-    type: "base64"
-  },
-  {
-    id: "url-encoder",
-    name: "URL-Konverter",
-    description: "Kodiere und dekodiere URL-Texte.",
-    category: "developer",
-    icon: "↗",
-    popular: 80,
-    type: "urlEncoder"
-  },
-  {
-    id: "html-escape",
-    name: "HTML-Encoder",
-    description: "Wandle Sonderzeichen in HTML-Codes um.",
-    category: "developer",
-    icon: "</>",
-    popular: 75,
-    type: "htmlEscape"
-  },
-  {
-    id: "unit-converter",
-    name: "Einheiten-Umrechner",
-    description: "Rechne Längen, Gewichte und Temperaturen um.",
-    category: "utility",
-    icon: "⇌",
-    popular: 95,
-    type: "unitConverter"
-  },
-  {
-    id: "stopwatch",
-    name: "Stoppuhr",
-    description: "Stoppe Zeiten direkt im Browser.",
-    category: "utility",
-    icon: "◷",
-    popular: 70,
-    type: "stopwatch"
-  },
-  {
-    id: "countdown",
-    name: "Countdown",
-    description: "Starte einen eigenen Countdown.",
-    category: "utility",
-    icon: "⏳",
-    popular: 80,
-    type: "countdown"
-  },
-  {
-    id: "date-calculator",
-    name: "Tage-Rechner",
-    description: "Berechne den Abstand zwischen zwei Daten.",
-    category: "utility",
-    icon: "▦",
-    popular: 85,
-    type: "dateCalculator"
-  },
-  {
-    id: "bmi",
-    name: "BMI-Rechner",
-    description: "Berechne deinen Body-Mass-Index.",
-    category: "utility",
-    icon: "↗",
-    popular: 65,
-    type: "bmi"
-  }
-];
-
-/* =========================================================
-   GENERAL HELPERS
-   ========================================================= */
-
-function showToast(message) {
-  if (!toastContainer) return;
-
-  const toast = document.createElement("div");
-  toast.className = "toast";
-  toast.textContent = message;
-  toastContainer.appendChild(toast);
-
-  setTimeout(() => {
-    toast.style.opacity = "0";
-    toast.style.transform = "translateY(8px)";
-    setTimeout(() => toast.remove(), 250);
-  }, 2600);
-}
-
-function categoryName(category) {
-  const names = {
-    text: "Text & Schreiben",
-    calculator: "Rechner",
-    generator: "Generatoren",
-    design: "Design",
-    developer: "Entwickler",
-    utility: "Alltag"
+  const defaultData = {
+    flashcards: [],
+    tasks: [],
+    library: [],
+    stats: {
+      completedTasks: 0,
+      quizzes: 0,
+      cards: 0
+    },
+    settings: {
+      theme: "dark"
+    }
   };
 
-  return names[category] || category;
-}
+  let data = loadData();
+  let activeModal = null;
+  let timerInterval = null;
+  let timerRemaining = 25 * 60;
+  let timerRunning = false;
+  let currentQuiz = null;
+  let flashcardIndex = 0;
+  let flashcardShowingAnswer = false;
 
-function formatNumber(number) {
-  return new Intl.NumberFormat("de-DE", {
-    maximumFractionDigits: 8
-  }).format(number);
-}
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-function cryptoRandomInt(min, max) {
-  const range = max - min + 1;
-
-  if (!Number.isSafeInteger(range) || range <= 0) {
-    return Math.floor(Math.random() * range) + min;
-  }
-
-  if (window.crypto?.getRandomValues) {
-    const array = new Uint32Array(1);
-    const limit = Math.floor(4294967296 / range) * range;
-    let value;
-
-    do {
-      crypto.getRandomValues(array);
-      value = array[0];
-    } while (value >= limit);
-
-    return min + value % range;
-  }
-
-  return Math.floor(Math.random() * range) + min;
-}
-
-function randomItem(array) {
-  return array[cryptoRandomInt(0, array.length - 1)];
-}
-
-function randomString(characters, length) {
-  let output = "";
-
-  for (let i = 0; i < length; i++) {
-    output += characters[cryptoRandomInt(0, characters.length - 1)];
-  }
-
-  return output;
-}
-
-function randomHex() {
-  return "#" + randomString("0123456789ABCDEF", 6);
-}
-
-async function copyText(value) {
-  try {
-    await navigator.clipboard.writeText(String(value));
-    showToast("Erfolgreich kopiert!");
-  } catch {
-    const area = document.createElement("textarea");
-    area.value = String(value);
-    area.style.position = "fixed";
-    area.style.opacity = "0";
-    document.body.appendChild(area);
-    area.select();
-
+  function loadData() {
     try {
-      document.execCommand("copy");
-      showToast("Erfolgreich kopiert!");
-    } catch {
-      showToast("Kopieren nicht möglich. Bitte manuell markieren.");
-    }
-
-    area.remove();
-  }
-}
-
-function getNumber(input, label) {
-  const value = Number(input.value.replace(",", "."));
-
-  if (input.value.trim() === "" || !Number.isFinite(value)) {
-    showToast(`Bitte gib eine gültige Zahl für ${label} ein.`);
-    input.focus();
-    return null;
-  }
-
-  return value;
-}
-
-/* =========================================================
-   FAVORITES
-   ========================================================= */
-
-function isFavorite(id) {
-  return favorites.includes(id);
-}
-
-function toggleFavorite(id) {
-  if (isFavorite(id)) {
-    favorites = favorites.filter(item => item !== id);
-    showToast("Aus Favoriten entfernt.");
-  } else {
-    favorites.push(id);
-    showToast("Zu Favoriten hinzugefügt.");
-  }
-
-  saveStorage(STORAGE.favorites, favorites);
-  renderTools();
-  renderFavorites();
-}
-
-/* =========================================================
-   PAGE NAVIGATION
-   ========================================================= */
-
-const pageTitles = {
-  dashboard: "Dashboard",
-  ai: "KI-Assistent",
-  learning: "Lernstudio",
-  teacher: "Lehrer-Studio",
-  creator: "Creator Studio",
-  tools: "Alle Tools",
-  projects: "Meine Projekte",
-  favorites: "Favoriten"
-};
-
-function navigateTo(page) {
-  if (!pageTitles[page]) return;
-
-  activePage = page;
-
-  $$("[data-page-content]").forEach(section => {
-    section.classList.toggle(
-      "active",
-      section.dataset.pageContent === page
-    );
-  });
-
-  $$("[data-page]").forEach(link => {
-    link.classList.toggle(
-      "active",
-      link.dataset.page === page
-    );
-  });
-
-  const breadcrumb = $("#breadcrumbCurrent");
-  if (breadcrumb) breadcrumb.textContent = pageTitles[page];
-
-  const title = $("#pageTitle");
-  if (title) title.textContent = pageTitles[page];
-
-  const sidebar = $(".sidebar");
-  sidebar?.classList.remove("mobile-open");
-
-  const menuToggle = $("#menuToggle");
-  menuToggle?.setAttribute("aria-expanded", "false");
-
-  window.scrollTo({ top: 0, behavior: "smooth" });
-
-  if (page === "tools") renderTools();
-  if (page === "favorites") renderFavorites();
-}
-
-document.addEventListener("click", event => {
-  const nav = event.target.closest("[data-page]");
-  if (nav) {
-    event.preventDefault();
-    navigateTo(nav.dataset.page);
-    return;
-  }
-
-  const openPage = event.target.closest("[data-open-page]");
-  if (openPage) {
-    navigateTo(openPage.dataset.openPage);
-    return;
-  }
-
-  const navigate = event.target.closest("[data-navigate]");
-  if (navigate) {
-    navigateTo(navigate.dataset.navigate);
-  }
-});
-
-/* =========================================================
-   TOOL FILTERS AND SEARCH
-   ========================================================= */
-
-function renderTools() {
-  if (!toolsGrid) return;
-
-  let filtered = [...tools];
-
-  if (activeFilter === "favorites") {
-    filtered = filtered.filter(tool => isFavorite(tool.id));
-  } else if (activeFilter !== "all") {
-    filtered = filtered.filter(tool => tool.category === activeFilter);
-  }
-
-  if (searchTerm) {
-    filtered = filtered.filter(tool => {
-      const content =
-        `${tool.name} ${tool.description} ${tool.category}`.toLowerCase();
-
-      return content.includes(searchTerm);
-    });
-  }
-
-  const sortMode = sortSelect?.value || "popular";
-
-  if (sortMode === "popular") {
-    filtered.sort((a, b) => b.popular - a.popular);
-  } else if (sortMode === "az") {
-    filtered.sort((a, b) => a.name.localeCompare(b.name, "de"));
-  } else if (sortMode === "za") {
-    filtered.sort((a, b) => b.name.localeCompare(a.name, "de"));
-  } else if (sortMode === "newest") {
-    filtered.reverse();
-  }
-
-  toolsGrid.innerHTML = "";
-
-  filtered.forEach((tool, index) => {
-    const card = document.createElement("article");
-    card.className = "tool-card";
-    card.style.animationDelay = `${Math.min(index * 25, 300)}ms`;
-
-    const top = document.createElement("div");
-    top.className = "tool-card-top";
-
-    const icon = document.createElement("div");
-    icon.className = "tool-icon";
-    icon.textContent = tool.icon;
-
-    const favorite = document.createElement("button");
-    favorite.className =
-      `favorite-button${isFavorite(tool.id) ? " active" : ""}`;
-    favorite.type = "button";
-    favorite.textContent = isFavorite(tool.id) ? "♥" : "♡";
-    favorite.setAttribute("aria-label", "Favorit umschalten");
-
-    favorite.addEventListener("click", event => {
-      event.stopPropagation();
-      toggleFavorite(tool.id);
-    });
-
-    top.append(icon, favorite);
-
-    const title = document.createElement("h3");
-    title.textContent = tool.name;
-
-    const description = document.createElement("p");
-    description.textContent = tool.description;
-
-    const bottom = document.createElement("div");
-    bottom.className = "tool-card-bottom";
-
-    const category = document.createElement("small");
-    category.textContent = categoryName(tool.category);
-
-    const openButton = document.createElement("button");
-    openButton.type = "button";
-    openButton.textContent = "Öffnen ↗";
-    openButton.addEventListener("click", () => openTool(tool.id));
-
-    bottom.append(category, openButton);
-    card.append(top, title, description, bottom);
-
-    card.addEventListener("click", event => {
-      if (!event.target.closest("button")) openTool(tool.id);
-    });
-
-    toolsGrid.appendChild(card);
-  });
-
-  if (visibleCount) {
-    visibleCount.textContent =
-      `${filtered.length} ${filtered.length === 1 ? "Tool" : "Tools"} gefunden`;
-  }
-
-  if (noResults) {
-    noResults.hidden = filtered.length !== 0;
-  }
-
-  const count = $("#heroToolCount");
-  if (count) count.textContent = String(tools.length);
-}
-
-filtersContainer?.addEventListener("click", event => {
-  const button = event.target.closest("[data-filter]");
-  if (!button) return;
-
-  activeFilter = button.dataset.filter;
-
-  $$(".filter-button").forEach(item => {
-    item.classList.toggle("active", item === button);
-  });
-
-  renderTools();
-});
-
-searchInput?.addEventListener("input", () => {
-  searchTerm = searchInput.value.trim().toLowerCase();
-  renderTools();
-});
-
-sortSelect?.addEventListener("change", renderTools);
-
-$("#resetSearch")?.addEventListener("click", () => {
-  if (searchInput) searchInput.value = "";
-  searchTerm = "";
-  activeFilter = "all";
-
-  $$(".filter-button").forEach(button => {
-    button.classList.toggle("active", button.dataset.filter === "all");
-  });
-
-  renderTools();
-});
-
-/* =========================================================
-   FAVORITES PAGE
-   ========================================================= */
-
-function renderFavorites() {
-  const grid = $("#favoritesGrid");
-  const empty = $("#favoritesEmpty");
-
-  if (!grid) return;
-
-  const favoriteTools = tools.filter(tool => isFavorite(tool.id));
-  grid.innerHTML = "";
-
-  favoriteTools.forEach(tool => {
-    const card = document.createElement("article");
-    card.className = "tool-card";
-
-    const top = document.createElement("div");
-    top.className = "tool-card-top";
-
-    const icon = document.createElement("div");
-    icon.className = "tool-icon";
-    icon.textContent = tool.icon;
-
-    const remove = document.createElement("button");
-    remove.className = "favorite-button active";
-    remove.type = "button";
-    remove.textContent = "♥";
-    remove.setAttribute("aria-label", "Aus Favoriten entfernen");
-
-    remove.addEventListener("click", () => toggleFavorite(tool.id));
-
-    top.append(icon, remove);
-
-    const title = document.createElement("h3");
-    title.textContent = tool.name;
-
-    const description = document.createElement("p");
-    description.textContent = tool.description;
-
-    const bottom = document.createElement("div");
-    bottom.className = "tool-card-bottom";
-
-    const category = document.createElement("small");
-    category.textContent = categoryName(tool.category);
-
-    const open = document.createElement("button");
-    open.type = "button";
-    open.textContent = "Öffnen ↗";
-    open.addEventListener("click", () => openTool(tool.id));
-
-    bottom.append(category, open);
-    card.append(top, title, description, bottom);
-    grid.appendChild(card);
-  });
-
-  if (empty) empty.hidden = favoriteTools.length > 0;
-}
-
-/* =========================================================
-   TOOL MODAL
-   ========================================================= */
-
-function openTool(id) {
-  const tool = tools.find(item => item.id === id);
-  if (!tool || !modal) return;
-
-  activeTool = tool;
-  modalTitle.textContent = tool.name;
-  modalDescription.textContent = tool.description;
-  modalContent.innerHTML = "";
-
-  modal.classList.add("active");
-  modal.setAttribute("aria-hidden", "false");
-  document.body.classList.add("modal-open");
-
-  renderToolInterface(tool);
-}
-
-function closeToolModal() {
-  if (!modal) return;
-
-  modal.dispatchEvent(new Event("toolforge-close"));
-  modal.classList.remove("active");
-  modal.setAttribute("aria-hidden", "true");
-  document.body.classList.remove("modal-open");
-  activeTool = null;
-}
-
-$("#closeModal")?.addEventListener("click", closeToolModal);
-
-modal?.addEventListener("click", event => {
-  if (event.target === modal) closeToolModal();
-});
-
-/* =========================================================
-   TOOL FORM HELPERS
-   ========================================================= */
-
-function addField(label, placeholder = "", type = "text", value = "") {
-  const wrapper = document.createElement("label");
-  wrapper.className = "tool-label";
-  wrapper.append(document.createTextNode(label));
-
-  const input = document.createElement("input");
-  input.type = type;
-  input.placeholder = placeholder;
-  input.value = value;
-  input.autocomplete = "off";
-
-  wrapper.appendChild(input);
-  modalContent.appendChild(wrapper);
-
-  return input;
-}
-
-function addTextarea(label, placeholder = "", value = "") {
-  const wrapper = document.createElement("label");
-  wrapper.className = "tool-label";
-  wrapper.append(document.createTextNode(label));
-
-  const textarea = document.createElement("textarea");
-  textarea.placeholder = placeholder;
-  textarea.value = value;
-
-  wrapper.appendChild(textarea);
-  modalContent.appendChild(wrapper);
-
-  return textarea;
-}
-
-function addSelect(label, options) {
-  const wrapper = document.createElement("label");
-  wrapper.className = "tool-label";
-  wrapper.append(document.createTextNode(label));
-
-  const select = document.createElement("select");
-
-  options.forEach(option => {
-    const item = document.createElement("option");
-    item.value = option.value;
-    item.textContent = option.label;
-    select.appendChild(item);
-  });
-
-  wrapper.appendChild(select);
-  modalContent.appendChild(wrapper);
-
-  return select;
-}
-
-function addCheckbox(label, checked) {
-  const wrapper = document.createElement("label");
-  wrapper.className = "tool-label";
-  wrapper.style.display = "flex";
-  wrapper.style.alignItems = "center";
-  wrapper.style.gap = "10px";
-
-  const input = document.createElement("input");
-  input.type = "checkbox";
-  input.checked = checked;
-
-  wrapper.append(input, document.createTextNode(label));
-  modalContent.appendChild(wrapper);
-
-  return input;
-}
-
-function addButton(label, callback, primary = true) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = label;
-
-  if (primary) button.className = "primary-button";
-
-  button.addEventListener("click", callback);
-  modalContent.appendChild(button);
-
-  return button;
-}
-
-function addResult() {
-  const result = document.createElement("div");
-  result.className = "tool-result";
-  result.setAttribute("aria-live", "polite");
-  modalContent.appendChild(result);
-  return result;
-}
-
-function showResult(element, content) {
-  element.textContent = content;
-}
-
-function showBigResult(element, value) {
-  element.innerHTML = "";
-
-  const display = document.createElement("div");
-  display.className = "big-result";
-  display.textContent = value;
-
-  element.appendChild(display);
-}
-
-function addCopyButton(value) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = "Ergebnis kopieren";
-  button.addEventListener("click", () => copyText(value));
-  modalContent.appendChild(button);
-}
-
-/* =========================================================
-   ALL 29 TOOL INTERFACES
-   ========================================================= */
-
-function renderToolInterface(tool) {
-  switch (tool.type) {
-
-    case "wordCounter": {
-      const text = addTextarea("Dein Text", "Text hier einfügen...");
-      const result = addResult();
-
-      function update() {
-        const value = text.value;
-        const words = value.trim() ? value.trim().split(/\s+/).length : 0;
-        const chars = value.length;
-        const noSpaces = value.replace(/\s/g, "").length;
-        const sentences = value.split(/[.!?]+/).filter(x => x.trim()).length;
-        const paragraphs = value.split(/\n+/).filter(x => x.trim()).length;
-
-        result.innerHTML = `
-          <div class="stats-grid">
-            <div>${words}<small>Wörter</small></div>
-            <div>${chars}<small>Zeichen</small></div>
-            <div>${noSpaces}<small>Ohne Leerzeichen</small></div>
-            <div>${sentences}<small>Sätze</small></div>
-            <div>${paragraphs}<small>Absätze</small></div>
-            <div>${words ? Math.ceil(words / 200) : 0}<small>Min. Lesezeit</small></div>
-          </div>`;
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (!stored || typeof stored !== "object") {
+        return structuredClone(defaultData);
       }
 
-      text.addEventListener("input", update);
-      update();
-      break;
-    }
-
-    case "caseConverter": {
-      const text = addTextarea("Dein Text", "Text eingeben...");
-      const mode = addSelect("Schreibweise", [
-        { value: "upper", label: "GROSSBUCHSTABEN" },
-        { value: "lower", label: "kleinbuchstaben" },
-        { value: "title", label: "Jedes Wort Groß" },
-        { value: "sentence", label: "Satzanfang groß" }
-      ]);
-      const result = addResult();
-
-      addButton("Text umwandeln", () => {
-        let value = text.value;
-
-        if (mode.value === "upper") value = value.toUpperCase();
-        if (mode.value === "lower") value = value.toLowerCase();
-        if (mode.value === "title") {
-          value = value.toLowerCase().replace(/(^|[\s-])\S/g, x => x.toUpperCase());
+      return {
+        ...structuredClone(defaultData),
+        ...stored,
+        stats: {
+          ...defaultData.stats,
+          ...(stored.stats || {})
+        },
+        settings: {
+          ...defaultData.settings,
+          ...(stored.settings || {})
         }
-        if (mode.value === "sentence") {
-          value = value.toLowerCase().replace(/(^\s*\p{L}|[.!?]\s*\p{L})/gu, x => x.toUpperCase());
-        }
-
-        showResult(result, value);
-        addCopyButton(value);
-      });
-      break;
-    }
-
-    case "textReverser": {
-      const text = addTextarea("Dein Text", "Schreibe etwas...");
-      const mode = addSelect("Umdrehen", [
-        { value: "all", label: "Gesamten Text umdrehen" },
-        { value: "words", label: "Wortreihenfolge umdrehen" }
-      ]);
-      const result = addResult();
-
-      addButton("Text umdrehen", () => {
-        const value = mode.value === "all"
-          ? [...text.value].reverse().join("")
-          : text.value.split(/\s+/).reverse().join(" ");
-
-        showResult(result, value);
-        addCopyButton(value);
-      });
-      break;
-    }
-
-    case "removeSpaces": {
-      const text = addTextarea("Dein Text", "Text hier einfügen...");
-      const result = addResult();
-
-      addButton("Leerzeichen bereinigen", () => {
-        const value = text.value
-          .replace(/[ \t]+/g, " ")
-          .replace(/\n{3,}/g, "\n\n")
-          .trim();
-
-        showResult(result, value);
-        addCopyButton(value);
-      });
-      break;
-    }
-
-    case "textReplace": {
-      const text = addTextarea("Ausgangstext", "Dein Text...");
-      const search = addField("Gesuchtes Wort", "Wort suchen");
-      const replacement = addField("Ersetzen durch", "Neuer Text");
-      const result = addResult();
-
-      addButton("Text ersetzen", () => {
-        if (!search.value) {
-          showToast("Bitte gib einen Suchbegriff ein.");
-          return;
-        }
-
-        const escaped = search.value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const value = text.value.replace(new RegExp(escaped, "gi"), replacement.value);
-
-        showResult(result, value);
-        addCopyButton(value);
-      });
-      break;
-    }
-
-    case "textSorter": {
-      const text = addTextarea("Zeilen", "Jeden Eintrag in eine neue Zeile...");
-      const mode = addSelect("Sortierung", [
-        { value: "az", label: "A bis Z" },
-        { value: "za", label: "Z bis A" },
-        { value: "length", label: "Nach Länge" }
-      ]);
-      const result = addResult();
-
-      addButton("Sortieren", () => {
-        const lines = text.value.split("\n");
-
-        if (mode.value === "az") lines.sort((a, b) => a.localeCompare(b, "de"));
-        if (mode.value === "za") lines.sort((a, b) => b.localeCompare(a, "de"));
-        if (mode.value === "length") lines.sort((a, b) => a.length - b.length);
-
-        const value = lines.join("\n");
-        showResult(result, value);
-        addCopyButton(value);
-      });
-      break;
-    }
-
-    case "characterLimit": {
-      const text = addTextarea("Dein Text", "Text eingeben...");
-      const limit = addField("Maximale Zeichen", "z. B. 280", "number", "280");
-      const result = addResult();
-
-      function update() {
-        const max = Math.max(0, Number(limit.value) || 0);
-        const remaining = max - text.value.length;
-
-        result.textContent = `${text.value.length} / ${max} Zeichen. ${
-          remaining >= 0
-            ? `${remaining} Zeichen übrig.`
-            : `${Math.abs(remaining)} Zeichen zu viel!`
-        }`;
-      }
-
-      text.addEventListener("input", update);
-      limit.addEventListener("input", update);
-      update();
-      break;
-    }
-
-    case "calculator": {
-      const first = addField("Erste Zahl", "Zahl eingeben", "number");
-      const operator = addSelect("Rechenart", [
-        { value: "+", label: "Addition (+)" },
-        { value: "-", label: "Subtraktion (−)" },
-        { value: "*", label: "Multiplikation (×)" },
-        { value: "/", label: "Division (÷)" }
-      ]);
-      const second = addField("Zweite Zahl", "Zahl eingeben", "number");
-      const result = addResult();
-
-      addButton("Berechnen", () => {
-        const a = getNumber(first, "erste Zahl");
-        if (a === null) return;
-
-        const b = getNumber(second, "zweite Zahl");
-        if (b === null) return;
-
-        if (operator.value === "/" && b === 0) {
-          showToast("Division durch null ist nicht möglich.");
-          return;
-        }
-
-        const operations = {
-          "+": a + b,
-          "-": a - b,
-          "*": a * b,
-          "/": a / b
-        };
-
-        const value = formatNumber(operations[operator.value]);
-        showBigResult(result, value);
-        addCopyButton(value);
-      });
-      break;
-    }
-
-    case "percentage": {
-      const percent = addField("Prozentsatz", "z. B. 20", "number");
-      const base = addField("Grundwert", "z. B. 150", "number");
-      const result = addResult();
-
-      addButton("Prozent berechnen", () => {
-        const p = getNumber(percent, "Prozentsatz");
-        if (p === null) return;
-
-        const b = getNumber(base, "Grundwert");
-        if (b === null) return;
-
-        const value = p / 100 * b;
-        showBigResult(result, formatNumber(value));
-        result.append(document.createTextNode(`${formatNumber(p)} % von ${formatNumber(b)}`));
-        addCopyButton(formatNumber(value));
-      });
-      break;
-    }
-
-    case "ruleOfThree": {
-      const a = addField("Wert A", "z. B. 4", "number");
-      const b = addField("Wert B", "z. B. 10", "number");
-      const c = addField("Wert C", "z. B. 8", "number");
-      const result = addResult();
-
-      addButton("Dreisatz lösen", () => {
-        const av = getNumber(a, "Wert A");
-        if (av === null) return;
-
-        const bv = getNumber(b, "Wert B");
-        if (bv === null) return;
-
-        const cv = getNumber(c, "Wert C");
-        if (cv === null) return;
-
-        if (av === 0) {
-          showToast("Wert A darf nicht null sein.");
-          return;
-        }
-
-        const value = bv * cv / av;
-        showBigResult(result, formatNumber(value));
-        result.append(document.createTextNode("Ergebnis des Dreisatzes"));
-        addCopyButton(formatNumber(value));
-      });
-      break;
-    }
-
-    case "average": {
-      const numbers = addTextarea("Deine Zahlen", "Zahlen mit Komma oder Leerzeichen trennen...");
-      const result = addResult();
-
-      addButton("Durchschnitt berechnen", () => {
-        const values = numbers.value
-          .split(/[\s,;]+/)
-          .filter(Boolean)
-          .map(value => Number(value.replace(",", ".")));
-
-        if (!values.length || values.some(value => !Number.isFinite(value))) {
-          showToast("Bitte gib gültige Zahlen ein.");
-          return;
-        }
-
-        const average = values.reduce((sum, value) => sum + value, 0) / values.length;
-        showBigResult(result, formatNumber(average));
-        result.append(document.createTextNode(`Durchschnitt aus ${values.length} Zahlen`));
-        addCopyButton(formatNumber(average));
-      });
-      break;
-    }
-
-    case "discount": {
-      const price = addField("Originalpreis in €", "z. B. 100", "number");
-      const discount = addField("Rabatt in %", "z. B. 25", "number");
-      const result = addResult();
-
-      addButton("Rabatt berechnen", () => {
-        const p = getNumber(price, "Originalpreis");
-        if (p === null) return;
-
-        const d = getNumber(discount, "Rabatt");
-        if (d === null) return;
-
-        if (p < 0 || d < 0 || d > 100) {
-          showToast("Bitte prüfe Preis und Rabatt.");
-          return;
-        }
-
-        const saving = p * d / 100;
-        const finalPrice = p - saving;
-
-        result.innerHTML = `
-          <div class="stats-grid">
-            <div>${formatNumber(finalPrice)} €<small>Neuer Preis</small></div>
-            <div>${formatNumber(saving)} €<small>Gespart</small></div>
-            <div>${formatNumber(d)} %<small>Rabatt</small></div>
-          </div>`;
-
-        addCopyButton(`${formatNumber(finalPrice)} €`);
-      });
-      break;
-    }
-
-    case "randomNumber": {
-      const min = addField("Kleinste Zahl", "z. B. 1", "number", "1");
-      const max = addField("Größte Zahl", "z. B. 100", "number", "100");
-      const result = addResult();
-
-      addButton("Zufallszahl erzeugen", () => {
-        const a = getNumber(min, "Mindestwert");
-        if (a === null) return;
-
-        const b = getNumber(max, "Maximalwert");
-        if (b === null) return;
-
-        if (!Number.isInteger(a) || !Number.isInteger(b) || a > b) {
-          showToast("Bitte gültige ganze Zahlen eingeben.");
-          return;
-        }
-
-        const value = cryptoRandomInt(a, b);
-        showBigResult(result, String(value));
-        addCopyButton(value);
-      });
-      break;
-    }
-
-    case "password": {
-      const length = addField("Passwortlänge", "z. B. 16", "number", "16");
-      const upper = addCheckbox("Großbuchstaben verwenden", true);
-      const lower = addCheckbox("Kleinbuchstaben verwenden", true);
-      const digits = addCheckbox("Zahlen verwenden", true);
-      const symbols = addCheckbox("Sonderzeichen verwenden", true);
-      const result = addResult();
-
-      addButton("Passwort generieren", () => {
-        const size = Number(length.value);
-
-        if (!Number.isInteger(size) || size < 4 || size > 128) {
-          showToast("Bitte eine Länge zwischen 4 und 128 wählen.");
-          return;
-        }
-
-        let chars = "";
-        if (upper.checked) chars += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        if (lower.checked) chars += "abcdefghijklmnopqrstuvwxyz";
-        if (digits.checked) chars += "0123456789";
-        if (symbols.checked) chars += "!@#$%&*+-_=.?";
-
-        if (!chars) {
-          showToast("Wähle mindestens eine Zeichenart.");
-          return;
-        }
-
-        const password = randomString(chars, size);
-        showBigResult(result, password);
-        addCopyButton(password);
-      });
-      break;
-    }
-
-    case "username": {
-      const wordOne = [
-        "Shadow", "Pixel", "Turbo", "Neon", "Cosmic", "Silent",
-        "Ultra", "Lucky", "Frozen", "Golden", "Cyber", "Mystic",
-        "Rapid", "Nova"
-      ];
-      const wordTwo = [
-        "Wolf", "Dragon", "Ninja", "Tiger", "Phoenix", "Storm",
-        "Fox", "Legend", "Knight", "Rider", "Star", "Ghost",
-        "Hunter", "Spark"
-      ];
-      const result = addResult();
-
-      addButton("Namen generieren", () => {
-        const name = `${randomItem(wordOne)}${randomItem(wordTwo)}${cryptoRandomInt(10, 9999)}`;
-        showBigResult(result, name);
-        addCopyButton(name);
-      });
-      break;
-    }
-
-    case "dice": {
-      const count = addField("Anzahl der Würfel", "1 bis 10", "number", "1");
-      const sides = addSelect("Würfeltyp", [
-        { value: "4", label: "W4" },
-        { value: "6", label: "W6" },
-        { value: "8", label: "W8" },
-        { value: "10", label: "W10" },
-        { value: "12", label: "W12" },
-        { value: "20", label: "W20" }
-      ]);
-      const result = addResult();
-
-      addButton("Würfeln", () => {
-        const amount = Number(count.value);
-
-        if (!Number.isInteger(amount) || amount < 1 || amount > 10) {
-          showToast("Bitte 1 bis 10 Würfel auswählen.");
-          return;
-        }
-
-        const values = Array.from(
-          { length: amount },
-          () => cryptoRandomInt(1, Number(sides.value))
-        );
-
-        const total = values.reduce((sum, value) => sum + value, 0);
-        showBigResult(result, values.join(" + "));
-        result.append(document.createTextNode(`Gesamt: ${total}`));
-        addCopyButton(values.join(", "));
-      });
-      break;
-    }
-
-    case "lottery": {
-      const options = addTextarea("Deine Auswahl", "Jede Möglichkeit in eine eigene Zeile...");
-      const result = addResult();
-
-      addButton("Zufällig auswählen", () => {
-        const values = options.value.split("\n").map(v => v.trim()).filter(Boolean);
-
-        if (values.length < 2) {
-          showToast("Bitte mindestens zwei Möglichkeiten eingeben.");
-          return;
-        }
-
-        const chosen = randomItem(values);
-        showBigResult(result, chosen);
-        addCopyButton(chosen);
-      });
-      break;
-    }
-
-    case "colorGenerator": {
-      const result = addResult();
-
-      addButton("Neue Farbe erzeugen", () => {
-        const color = randomHex();
-        result.innerHTML = "";
-
-        const preview = document.createElement("div");
-        preview.style.cssText =
-          `height:130px;border-radius:14px;background:${color};margin-bottom:12px;`;
-
-        const code = document.createElement("strong");
-        code.className = "big-result";
-        code.textContent = color;
-
-        result.append(preview, code);
-        addCopyButton(color);
-      });
-      break;
-    }
-
-    case "gradientGenerator": {
-      const result = addResult();
-
-      addButton("Verlauf generieren", () => {
-        const first = randomHex();
-        const second = randomHex();
-        const angle = cryptoRandomInt(0, 359);
-        const gradient = `linear-gradient(${angle}deg, ${first}, ${second})`;
-
-        result.innerHTML = "";
-
-        const preview = document.createElement("div");
-        preview.style.cssText =
-          `height:150px;border-radius:14px;background:${gradient};margin-bottom:12px;`;
-
-        const code = document.createElement("p");
-        code.textContent = gradient;
-
-        result.append(preview, code);
-        addCopyButton(`background: ${gradient};`);
-      });
-      break;
-    }
-
-    case "hexConverter": {
-      const hex = addField("HEX-Farbcode", "#a78bfa", "text", "#a78bfa");
-      const result = addResult();
-
-      addButton("In RGB umwandeln", () => {
-        const value = hex.value.trim().replace("#", "");
-
-        if (!/^[0-9a-fA-F]{6}$/.test(value)) {
-          showToast("Bitte einen gültigen 6-stelligen HEX-Code eingeben.");
-          return;
-        }
-
-        const r = parseInt(value.slice(0, 2), 16);
-        const g = parseInt(value.slice(2, 4), 16);
-        const b = parseInt(value.slice(4, 6), 16);
-        const rgb = `rgb(${r}, ${g}, ${b})`;
-
-        result.innerHTML = "";
-
-        const preview = document.createElement("div");
-        preview.style.cssText =
-          `height:100px;border-radius:12px;background:#${value};margin-bottom:12px;`;
-
-        const output = document.createElement("p");
-        output.textContent = `HEX: #${value.toUpperCase()} | RGB: ${rgb}`;
-
-        result.append(preview, output);
-        addCopyButton(rgb);
-      });
-      break;
-    }
-
-    case "jsonFormatter": {
-      const text = addTextarea("JSON-Daten", "JSON hier einfügen...");
-      const result = addResult();
-
-      addButton("JSON formatieren", () => {
-        try {
-          const parsed = JSON.parse(text.value);
-          const formatted = JSON.stringify(parsed, null, 2);
-          showResult(result, formatted);
-          addCopyButton(formatted);
-        } catch (error) {
-          showResult(result, `Ungültiges JSON: ${error.message}`);
-        }
-      });
-      break;
-    }
-
-    case "base64": {
-      const text = addTextarea("Dein Text", "Text eingeben...");
-      const mode = addSelect("Aktion", [
-        { value: "encode", label: "Text zu Base64" },
-        { value: "decode", label: "Base64 zu Text" }
-      ]);
-      const result = addResult();
-
-      addButton("Umwandeln", () => {
-        try {
-          let output;
-
-          if (mode.value === "encode") {
-            const bytes = new TextEncoder().encode(text.value);
-            let binary = "";
-            bytes.forEach(byte => binary += String.fromCharCode(byte));
-            output = btoa(binary);
-          } else {
-            const binary = atob(text.value.trim());
-            const bytes = Uint8Array.from(binary, char => char.charCodeAt(0));
-            output = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-          }
-
-          showResult(result, output);
-          addCopyButton(output);
-        } catch {
-          showResult(result, "Die Eingabe konnte nicht umgewandelt werden.");
-        }
-      });
-      break;
-    }
-
-    case "urlEncoder": {
-      const text = addTextarea("Dein Text oder deine URL", "Text eingeben...");
-      const mode = addSelect("Aktion", [
-        { value: "encode", label: "URL kodieren" },
-        { value: "decode", label: "URL dekodieren" }
-      ]);
-      const result = addResult();
-
-      addButton("Umwandeln", () => {
-        try {
-          const output = mode.value === "encode"
-            ? encodeURIComponent(text.value)
-            : decodeURIComponent(text.value);
-
-          showResult(result, output);
-          addCopyButton(output);
-        } catch {
-          showResult(result, "Die Eingabe ist ungültig.");
-        }
-      });
-      break;
-    }
-
-    case "htmlEscape": {
-      const text = addTextarea("Dein HTML-Text", "<h1>Hallo Welt</h1>");
-      const result = addResult();
-
-      addButton("HTML kodieren", () => {
-        const output = text.value
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-
-        showResult(result, output);
-        addCopyButton(output);
-      });
-      break;
-    }
-
-    case "unitConverter": {
-      const category = addSelect("Kategorie", [
-        { value: "length", label: "Länge" },
-        { value: "weight", label: "Gewicht" },
-        { value: "temperature", label: "Temperatur" }
-      ]);
-
-      const amount = addField("Wert", "Zahl eingeben", "number", "1");
-      const from = addSelect("Von", []);
-      const to = addSelect("Nach", []);
-      const result = addResult();
-
-      const unitSets = {
-        length: [
-          { value: "mm", label: "Millimeter" },
-          { value: "cm", label: "Zentimeter" },
-          { value: "m", label: "Meter" },
-          { value: "km", label: "Kilometer" },
-          { value: "inch", label: "Zoll" },
-          { value: "ft", label: "Fuß" }
-        ],
-        weight: [
-          { value: "mg", label: "Milligramm" },
-          { value: "g", label: "Gramm" },
-          { value: "kg", label: "Kilogramm" },
-          { value: "t", label: "Tonne" },
-          { value: "lb", label: "Pfund" }
-        ],
-        temperature: [
-          { value: "C", label: "Celsius" },
-          { value: "F", label: "Fahrenheit" },
-          { value: "K", label: "Kelvin" }
-        ]
       };
-
-      function updateUnits() {
-        const units = unitSets[category.value];
-
-        [from, to].forEach(select => {
-          select.innerHTML = "";
-
-          units.forEach(unit => {
-            const option = document.createElement("option");
-            option.value = unit.value;
-            option.textContent = unit.label;
-            select.appendChild(option);
-          });
-        });
-
-        if (to.options.length > 1) to.selectedIndex = 1;
-      }
-
-      category.addEventListener("change", updateUnits);
-      updateUnits();
-
-      addButton("Umrechnen", () => {
-        const value = getNumber(amount, "Wert");
-        if (value === null) return;
-
-        let output;
-
-        if (category.value === "length") {
-          const factors = {
-            mm: 0.001, cm: 0.01, m: 1, km: 1000, inch: 0.0254, ft: 0.3048
-          };
-          output = value * factors[from.value] / factors[to.value];
-        }
-
-        if (category.value === "weight") {
-          const factors = {
-            mg: 0.000001, g: 0.001, kg: 1, t: 1000, lb: 0.45359237
-          };
-          output = value * factors[from.value] / factors[to.value];
-        }
-
-        if (category.value === "temperature") {
-          let celsius = value;
-
-          if (from.value === "F") celsius = (value - 32) * 5 / 9;
-          if (from.value === "K") celsius = value - 273.15;
-
-          if (to.value === "C") output = celsius;
-          if (to.value === "F") output = celsius * 9 / 5 + 32;
-          if (to.value === "K") output = celsius + 273.15;
-        }
-
-        const formatted = formatNumber(output);
-        showBigResult(result, formatted);
-        addCopyButton(formatted);
-      });
-      break;
+    } catch (error) {
+      console.warn("Gespeicherte Daten konnten nicht geladen werden.", error);
+      return structuredClone(defaultData);
     }
-
-    case "stopwatch": {
-      const result = addResult();
-      let elapsed = 0;
-      let startedAt = null;
-      let timer = null;
-
-      const display = document.createElement("div");
-      display.className = "big-result";
-      display.textContent = "00:00.0";
-      result.appendChild(display);
-
-      function formatTime(ms) {
-        const minutes = Math.floor(ms / 60000);
-        const seconds = Math.floor(ms / 1000) % 60;
-        const tenths = Math.floor(ms / 100) % 10;
-
-        return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${tenths}`;
-      }
-
-      addButton("Start / Weiter", () => {
-        if (timer) return;
-
-        startedAt = Date.now() - elapsed;
-
-        timer = setInterval(() => {
-          elapsed = Date.now() - startedAt;
-          display.textContent = formatTime(elapsed);
-        }, 50);
-      });
-
-      addButton("Stop", () => {
-        if (!timer) return;
-        clearInterval(timer);
-        timer = null;
-        elapsed = Date.now() - startedAt;
-      }, false);
-
-      addButton("Zurücksetzen", () => {
-        if (timer) clearInterval(timer);
-        timer = null;
-        elapsed = 0;
-        display.textContent = "00:00.0";
-      }, false);
-
-      modal.addEventListener("toolforge-close", () => {
-        if (timer) clearInterval(timer);
-      }, { once: true });
-
-      break;
-    }
-
-    case "countdown": {
-      const minutes = addField("Minuten", "z. B. 5", "number", "1");
-      const result = addResult();
-
-      let interval = null;
-      let remaining = 0;
-
-      const display = document.createElement("div");
-      display.className = "big-result";
-      display.textContent = "01:00";
-      result.appendChild(display);
-
-      function updateDisplay() {
-        const min = Math.floor(remaining / 60);
-        const sec = remaining % 60;
-        display.textContent =
-          `${String(min).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
-      }
-
-      addButton("Countdown starten", () => {
-        if (interval) return;
-
-        if (remaining <= 0) {
-          const value = Number(minutes.value);
-
-          if (!Number.isInteger(value) || value < 1 || value > 1440) {
-            showToast("Bitte 1 bis 1440 Minuten eingeben.");
-            return;
-          }
-
-          remaining = value * 60;
-          updateDisplay();
-        }
-
-        interval = setInterval(() => {
-          remaining--;
-          updateDisplay();
-
-          if (remaining <= 0) {
-            clearInterval(interval);
-            interval = null;
-            showToast("Countdown beendet!");
-          }
-        }, 1000);
-      });
-
-      addButton("Pausieren", () => {
-        if (interval) clearInterval(interval);
-        interval = null;
-      }, false);
-
-      addButton("Zurücksetzen", () => {
-        if (interval) clearInterval(interval);
-        interval = null;
-        remaining = 0;
-        display.textContent = "00:00";
-      }, false);
-
-      modal.addEventListener("toolforge-close", () => {
-        if (interval) clearInterval(interval);
-      }, { once: true });
-
-      break;
-    }
-
-    case "dateCalculator": {
-      const start = addField("Startdatum", "", "date");
-      const end = addField("Enddatum", "", "date");
-      const result = addResult();
-
-      const today = new Date();
-      const isoToday = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
-        .toISOString().slice(0, 10);
-
-      start.value = isoToday;
-      end.value = isoToday;
-
-      addButton("Tage berechnen", () => {
-        if (!start.value || !end.value) {
-          showToast("Bitte beide Daten auswählen.");
-          return;
-        }
-
-        const first = new Date(`${start.value}T12:00:00`);
-        const second = new Date(`${end.value}T12:00:00`);
-        const days = Math.round(Math.abs(second - first) / 86400000);
-
-        showBigResult(result, `${days} Tage`);
-        addCopyButton(`${days} Tage`);
-      });
-      break;
-    }
-
-    case "bmi": {
-      const weight = addField("Gewicht in kg", "z. B. 70", "number");
-      const height = addField("Größe in cm", "z. B. 175", "number");
-      const result = addResult();
-
-      addButton("BMI berechnen", () => {
-        const w = getNumber(weight, "Gewicht");
-        if (w === null) return;
-
-        const h = getNumber(height, "Größe");
-        if (h === null) return;
-
-        if (w <= 0 || h <= 0) {
-          showToast("Bitte positive Werte eingeben.");
-          return;
-        }
-
-        const bmi = w / ((h / 100) ** 2);
-        showBigResult(result, formatNumber(bmi));
-
-        const note = document.createElement("p");
-        note.textContent =
-          "Der BMI ist nur ein grober Richtwert. Bei Kindern und Jugendlichen muss er alters- und entwicklungsbezogen beurteilt werden.";
-        result.appendChild(note);
-      });
-      break;
-    }
-
-    default:
-      modalContent.textContent = "Dieses Tool ist noch nicht verfügbar.";
-  }
-}
-
-/* =========================================================
-   FEATURE MODAL — LEARNING / TEACHER / CREATOR
-   ========================================================= */
-
-function openFeature(title, description, builder) {
-  if (!featureModal) return;
-
-  if (featureCleanup) {
-    featureCleanup();
-    featureCleanup = null;
   }
 
-  featureModalTitle.textContent = title;
-  featureModalDescription.textContent = description;
-  featureModalContent.innerHTML = "";
-
-  featureModal.classList.add("active");
-  featureModal.setAttribute("aria-hidden", "false");
-  document.body.classList.add("modal-open");
-
-  featureCleanup = builder(featureModalContent) || null;
-}
-
-function closeFeature() {
-  if (!featureModal) return;
-
-  if (featureCleanup) {
-    featureCleanup();
-    featureCleanup = null;
+  function saveData() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      updateProgress();
+      return true;
+    } catch (error) {
+      console.error("Speichern fehlgeschlagen:", error);
+      toast("Speichern nicht möglich. Prüfe deinen Browserspeicher.", "error");
+      return false;
+    }
   }
 
-  featureModal.classList.remove("active");
-  featureModal.setAttribute("aria-hidden", "true");
-
-  if (!modal?.classList.contains("active")) {
-    document.body.classList.remove("modal-open");
+  function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;"
+    })[char]);
   }
-}
 
-$("#closeFeatureModal")?.addEventListener("click", closeFeature);
+  function toast(message, type = "success") {
+    const container = $("#toastContainer");
+    if (!container) return;
 
-featureModal?.addEventListener("click", event => {
-  if (event.target === featureModal) closeFeature();
-});
+    const element = document.createElement("div");
+    element.className = `toast ${type}`;
+    element.textContent = message;
+    container.appendChild(element);
 
-function featureField(root, label, placeholder = "", type = "text", value = "") {
-  const wrapper = document.createElement("label");
-  wrapper.className = "tool-label";
-  wrapper.append(document.createTextNode(label));
+    window.setTimeout(() => {
+      element.style.opacity = "0";
+      element.style.transform = "translateY(8px)";
+      window.setTimeout(() => element.remove(), 250);
+    }, 2800);
+  }
 
-  const input = document.createElement("input");
-  input.type = type;
-  input.placeholder = placeholder;
-  input.value = value;
-  wrapper.appendChild(input);
-  root.appendChild(wrapper);
+  function setText(selector, value) {
+    const element = $(selector);
+    if (element) element.textContent = value;
+  }
 
-  return input;
-}
+  function navigate(page) {
+    const target = $(`[data-page-content="${page}"]`);
+    if (!target) {
+      toast("Dieser Bereich wurde nicht gefunden.", "error");
+      return;
+    }
 
-function featureTextarea(root, label, placeholder = "", value = "") {
-  const wrapper = document.createElement("label");
-  wrapper.className = "tool-label";
-  wrapper.append(document.createTextNode(label));
+    $$(".page").forEach(section => section.classList.remove("active"));
+    target.classList.add("active");
 
-  const input = document.createElement("textarea");
-  input.placeholder = placeholder;
-  input.value = value;
-  wrapper.appendChild(input);
-  root.appendChild(wrapper);
+    $$(".nav-link").forEach(link => {
+      link.classList.toggle("active", link.dataset.page === page);
+    });
 
-  return input;
-}
+    const activeNav = $(`.nav-link[data-page="${page}"]`);
+    const labels = {
+      dashboard: "Übersicht",
+      learn: "Lernstudio",
+      teacher: "Lehrerbereich",
+      tools: "Werkzeuge",
+      assistant: "KI-Assistent",
+      library: "Meine Sammlung",
+      progress: "Lernfortschritt"
+    };
 
-function featureButton(root, label, callback) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "primary-button";
-  button.textContent = label;
-  button.addEventListener("click", callback);
-  root.appendChild(button);
-  return button;
-}
+    setText("#pageBreadcrumb", labels[page] || "Lernwerk");
 
-function featureResult(root) {
-  const result = document.createElement("div");
-  result.className = "tool-result";
-  result.setAttribute("aria-live", "polite");
-  root.appendChild(result);
-  return result;
-}
+    if (page === "library") renderLibrary();
+    if (page === "progress") updateProgress();
+    if (page === "tools") renderTools();
 
-function featureCopy(root, text) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = "Ergebnis kopieren";
-  button.addEventListener("click", () => copyText(text));
-  root.appendChild(button);
-}
+    $("#sidebar")?.classList.remove("mobile-open");
 
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
+    if (activeNav) {
+      activeNav.setAttribute("aria-current", "page");
+    }
 
-/* =========================================================
-   FLASHCARDS
-   ========================================================= */
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
-function openFlashcards() {
-  openFeature(
-    "Lernkarten",
-    "Erstelle deine eigenen Karteikarten und lerne Schritt für Schritt.",
-    root => {
-      let cards = loadStorage(STORAGE.flashcards, []);
-      let index = 0;
-      let showingAnswer = false;
+  function openModal(title, content) {
+    const modal = $("#toolModal");
+    if (!modal) return;
 
-      const question = featureField(root, "Frage", "z. B. Was ist Photosynthese?");
-      const answer = featureField(root, "Antwort", "Antwort eingeben...");
+    setText("#modalTitle", title);
+    $("#modalContent").innerHTML = content;
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    activeModal = modal;
 
-      featureButton(root, "Karte hinzufügen", () => {
-        if (!question.value.trim() || !answer.value.trim()) {
-          showToast("Bitte Frage und Antwort eingeben.");
-          return;
+    const firstInput = $("input, textarea, select, button", $("#modalContent"));
+    if (firstInput) {
+      window.setTimeout(() => firstInput.focus(), 80);
+    }
+  }
+
+  function closeModal() {
+    if (!activeModal) return;
+
+    activeModal.classList.remove("open");
+    activeModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    activeModal = null;
+  }
+
+  function addToLibrary(type, title, content) {
+    const item = {
+      id: Date.now() + Math.random(),
+      type,
+      title,
+      content,
+      createdAt: new Date().toISOString()
+    };
+
+    data.library.unshift(item);
+    saveData();
+    toast("In deiner Sammlung gespeichert.");
+  }
+
+  function updateProgress() {
+    setText("#statTasks", data.stats.completedTasks);
+    setText("#statCards", data.flashcards.length);
+    setText("#statQuizzes", data.stats.quizzes);
+  }
+
+  function renderLibrary() {
+    const container = $("#libraryContent");
+    const empty = $("#libraryEmpty");
+    if (!container || !empty) return;
+
+    container.innerHTML = "";
+
+    empty.hidden = data.library.length > 0;
+
+    data.library.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "library-item";
+
+      const title = document.createElement("h3");
+      title.textContent = item.title;
+
+      const description = document.createElement("p");
+      description.textContent = `${item.type} · ${new Date(item.createdAt).toLocaleDateString("de-DE")}`;
+
+      const content = document.createElement("p");
+      content.textContent = item.content.slice(0, 180);
+
+      card.append(title, description, content);
+      container.appendChild(card);
+    });
+  }
+
+  /* =======================================================
+     NAVIGATION
+     ======================================================= */
+
+  function bindNavigation() {
+    document.addEventListener("click", event => {
+      const pageButton = event.target.closest("[data-page]");
+      if (pageButton) {
+        event.preventDefault();
+        navigate(pageButton.dataset.page);
+        return;
+      }
+
+      const toolButton = event.target.closest("[data-tool]");
+      if (toolButton) {
+        openTool(toolButton.dataset.tool);
+        return;
+      }
+
+      const promptButton = event.target.closest("[data-prompt]");
+      if (promptButton) {
+        const input = $("#chatInput");
+        if (input) {
+          input.value = promptButton.dataset.prompt;
+          input.focus();
         }
+      }
+    });
 
-        cards.push({
-          question: question.value.trim(),
-          answer: answer.value.trim()
-        });
+    $("#menuToggle")?.addEventListener("click", () => {
+      $("#sidebar")?.classList.toggle("mobile-open");
+    });
 
-        saveStorage(STORAGE.flashcards, cards);
-        question.value = "";
-        answer.value = "";
-        renderCard();
-        showToast("Lernkarte gespeichert.");
+    $("#closeModal")?.addEventListener("click", closeModal);
+
+    $("#toolModal")?.addEventListener("click", event => {
+      if (event.target.id === "toolModal") closeModal();
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeModal();
+    });
+  }
+
+  /* =======================================================
+     THEME
+     ======================================================= */
+
+  function initTheme() {
+    const savedTheme = localStorage.getItem(THEME_KEY) || "dark";
+    document.body.classList.toggle("light", savedTheme === "light");
+
+    $("#themeToggle")?.addEventListener("click", () => {
+      const light = document.body.classList.toggle("light");
+      localStorage.setItem(THEME_KEY, light ? "light" : "dark");
+      toast(light ? "Helles Design aktiviert." : "Dunkles Design aktiviert.");
+    });
+  }
+
+  /* =======================================================
+     DATE AND DASHBOARD
+     ======================================================= */
+
+  function initDashboard() {
+    setText("#currentYear", new Date().getFullYear());
+
+    const today = new Date();
+    setText(
+      "#todayLabel",
+      today.toLocaleDateString("de-DE", {
+        weekday: "short",
+        day: "2-digit",
+        month: "long"
+      })
+    );
+
+    updateProgress();
+  }
+
+  /* =======================================================
+     FLASHCARDS
+     ======================================================= */
+
+  function openFlashcards() {
+    openModal("Lernkarten erstellen", `
+      <p class="muted-text">Erstelle eigene Frage-Antwort-Karten und lerne in deinem Tempo.</p>
+      <label for="cardQuestion">Frage oder Begriff</label>
+      <input id="cardQuestion" placeholder="z. B. Was ist Photosynthese?">
+      <label for="cardAnswer">Antwort</label>
+      <textarea id="cardAnswer" placeholder="Deine Antwort …"></textarea>
+      <button class="primary-button" id="saveFlashcard">Lernkarte speichern</button>
+      <div class="button-row">
+        <button class="secondary-button" id="startFlashcards">Karten lernen (${data.flashcards.length})</button>
+      </div>
+    `);
+
+    $("#saveFlashcard").addEventListener("click", () => {
+      const question = $("#cardQuestion").value.trim();
+      const answer = $("#cardAnswer").value.trim();
+
+      if (!question || !answer) {
+        toast("Bitte Frage und Antwort eingeben.", "error");
+        return;
+      }
+
+      data.flashcards.push({
+        id: Date.now(),
+        question,
+        answer,
+        createdAt: new Date().toISOString()
       });
 
-      const display = document.createElement("div");
-      display.className = "tool-result";
-      display.style.minHeight = "130px";
-      display.style.display = "grid";
-      display.style.placeItems = "center";
-      display.style.textAlign = "center";
-      root.appendChild(display);
+      data.stats.cards = data.flashcards.length;
+      saveData();
 
-      const controls = document.createElement("div");
-      controls.style.display = "flex";
-      controls.style.flexWrap = "wrap";
-      controls.style.gap = "8px";
-      root.appendChild(controls);
+      $("#cardQuestion").value = "";
+      $("#cardAnswer").value = "";
+      toast("Lernkarte gespeichert.");
+      setText("#startFlashcards", `Karten lernen (${data.flashcards.length})`);
+    });
 
-      function control(label, callback) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.textContent = label;
-        button.addEventListener("click", callback);
-        controls.appendChild(button);
-      }
+    $("#startFlashcards").addEventListener("click", showFlashcard);
+  }
 
-      function renderCard() {
-        display.textContent = cards.length
-          ? `${showingAnswer ? "Antwort: " : "Frage: "}${cards[index][showingAnswer ? "answer" : "question"]}`
-          : "Noch keine Lernkarten vorhanden.";
-
-        controls.innerHTML = "";
-
-        if (!cards.length) return;
-
-        control("Antwort anzeigen", () => {
-          showingAnswer = !showingAnswer;
-          renderCard();
-        });
-
-        control("Zurück", () => {
-          index = (index - 1 + cards.length) % cards.length;
-          showingAnswer = false;
-          renderCard();
-        });
-
-        control("Weiter", () => {
-          index = (index + 1) % cards.length;
-          showingAnswer = false;
-          renderCard();
-        });
-
-        control("Karte löschen", () => {
-          cards.splice(index, 1);
-          index = Math.max(0, Math.min(index, cards.length - 1));
-          showingAnswer = false;
-          saveStorage(STORAGE.flashcards, cards);
-          renderCard();
-        });
-      }
-
-      renderCard();
+  function showFlashcard() {
+    if (!data.flashcards.length) {
+      toast("Erstelle zuerst eine Lernkarte.", "error");
+      return;
     }
-  );
-}
 
-/* =========================================================
-   QUIZ BUILDER
-   ========================================================= */
+    flashcardIndex = 0;
+    flashcardShowingAnswer = false;
+    renderFlashcard();
+  }
 
-function openQuiz() {
-  openFeature(
-    "Quiz-Studio",
-    "Erstelle ein kleines Multiple-Choice-Quiz und teste dein Wissen.",
-    root => {
-      const question = featureField(root, "Frage", "Deine Frage...");
-      const a = featureField(root, "Antwort A", "Option A");
-      const b = featureField(root, "Antwort B", "Option B");
-      const c = featureField(root, "Antwort C", "Option C");
+  function renderFlashcard() {
+    const card = data.flashcards[flashcardIndex];
+    if (!card) return;
 
-      const correct = document.createElement("select");
-      correct.className = "tool-label";
-      correct.innerHTML = `
-        <option value="0">Richtige Antwort: A</option>
-        <option value="1">Richtige Antwort: B</option>
-        <option value="2">Richtige Antwort: C</option>`;
-      root.appendChild(correct);
+    openModal("Lernkarten üben", `
+      <p class="muted-text">Karte ${flashcardIndex + 1} von ${data.flashcards.length}</p>
+      <div class="flashcard" id="flashcardFace">
+        <div>
+          <small>${flashcardShowingAnswer ? "ANTWORT" : "FRAGE"}</small>
+          <strong id="flashcardText">${escapeHTML(flashcardShowingAnswer ? card.answer : card.question)}</strong>
+        </div>
+      </div>
+      <button class="primary-button" id="flipFlashcard">${flashcardShowingAnswer ? "Frage anzeigen" : "Antwort anzeigen"}</button>
+      <div class="button-row">
+        <button class="secondary-button" id="previousFlashcard">← Zurück</button>
+        <button class="secondary-button" id="nextFlashcard">Weiter →</button>
+      </div>
+      <button class="secondary-button" id="backFlashcards">Zur Verwaltung</button>
+    `);
 
-      const result = featureResult(root);
+    $("#flipFlashcard").addEventListener("click", () => {
+      flashcardShowingAnswer = !flashcardShowingAnswer;
+      renderFlashcard();
+    });
 
-      featureButton(root, "Quiz erstellen", () => {
-        const values = [a.value.trim(), b.value.trim(), c.value.trim()];
+    $("#previousFlashcard").addEventListener("click", () => {
+      flashcardIndex = (flashcardIndex - 1 + data.flashcards.length) % data.flashcards.length;
+      flashcardShowingAnswer = false;
+      renderFlashcard();
+    });
 
-        if (!question.value.trim() || values.some(value => !value)) {
-          showToast("Bitte alle Felder ausfüllen.");
-          return;
-        }
+    $("#nextFlashcard").addEventListener("click", () => {
+      flashcardIndex = (flashcardIndex + 1) % data.flashcards.length;
+      flashcardShowingAnswer = false;
+      renderFlashcard();
+    });
 
-        let selected = -1;
-        result.innerHTML = "";
+    $("#backFlashcards").addEventListener("click", openFlashcards);
+  }
 
-        const heading = document.createElement("h3");
-        heading.textContent = question.value;
-        result.appendChild(heading);
+  /* =======================================================
+     QUIZ
+     ======================================================= */
 
-        values.forEach((value, index) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.textContent = `${String.fromCharCode(65 + index)}: ${value}`;
-          button.style.display = "block";
-          button.style.width = "100%";
-          button.style.marginTop = "9px";
+  function openQuiz() {
+    openModal("Quiz-Studio", `
+      <p class="muted-text">Erstelle ein eigenes Multiple-Choice-Quiz.</p>
+      <label for="quizQuestion">Frage</label>
+      <input id="quizQuestion" placeholder="Was möchtest du abfragen?">
+      <label for="quizCorrect">Richtige Antwort</label>
+      <input id="quizCorrect" placeholder="Richtige Antwort">
+      <label for="quizWrong1">Falsche Antwort 1</label>
+      <input id="quizWrong1" placeholder="Falsche Antwort">
+      <label for="quizWrong2">Falsche Antwort 2</label>
+      <input id="quizWrong2" placeholder="Falsche Antwort">
+      <button class="primary-button" id="addQuizQuestion">Frage hinzufügen</button>
+      <p class="muted-text" id="quizCount">Noch keine Fragen hinzugefügt.</p>
+      <button class="secondary-button" id="startQuiz">Quiz starten</button>
+    `);
 
-          button.addEventListener("click", () => {
-            if (selected !== -1) return;
-            selected = index;
+    currentQuiz = [];
 
-            const isCorrect = selected === Number(correct.value);
-            button.textContent += isCorrect ? " — Richtig!" : " — Nicht richtig.";
+    $("#addQuizQuestion").addEventListener("click", () => {
+      const question = $("#quizQuestion").value.trim();
+      const correct = $("#quizCorrect").value.trim();
+      const wrong1 = $("#quizWrong1").value.trim();
+      const wrong2 = $("#quizWrong2").value.trim();
 
-            if (!isCorrect) {
-              result.appendChild(document.createTextNode(
-                ` Richtige Antwort: ${String.fromCharCode(65 + Number(correct.value))}.`
-              ));
+      if (!question || !correct || !wrong1 || !wrong2) {
+        toast("Bitte alle Felder ausfüllen.", "error");
+        return;
+      }
+
+      currentQuiz.push({
+        question,
+        answers: shuffle([correct, wrong1, wrong2]),
+        correct
+      });
+
+      $("#quizQuestion").value = "";
+      $("#quizCorrect").value = "";
+      $("#quizWrong1").value = "";
+      $("#quizWrong2").value = "";
+      setText("#quizCount", `${currentQuiz.length} Frage(n) hinzugefügt.`);
+      toast("Frage hinzugefügt.");
+    });
+
+    $("#startQuiz").addEventListener("click", () => {
+      if (!currentQuiz.length) {
+        toast("Füge zuerst mindestens eine Frage hinzu.", "error");
+        return;
+      }
+      runQuiz(0, 0);
+    });
+  }
+
+  function shuffle(array) {
+    const copy = [...array];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function runQuiz(index, score) {
+    if (index >= currentQuiz.length) {
+      data.stats.quizzes++;
+      saveData();
+
+      openModal("Quiz abgeschlossen", `
+        <div class="result-box">
+          <h3>Dein Ergebnis: ${score} von ${currentQuiz.length}</h3>
+          <p>${Math.round(score / currentQuiz.length * 100)} % richtig beantwortet.</p>
+        </div>
+        <p class="muted-text">Gut gemacht! Wiederholung hilft dir, dein Wissen zu festigen.</p>
+        <button class="primary-button" id="finishQuiz">Fertig</button>
+      `);
+
+      $("#finishQuiz").addEventListener("click", closeModal);
+      return;
+    }
+
+    const question = currentQuiz[index];
+
+    openModal(`Quiz · Frage ${index + 1}/${currentQuiz.length}`, `
+      <h3>${escapeHTML(question.question)}</h3>
+      <p class="muted-text">Wähle die richtige Antwort.</p>
+      <div id="quizAnswers">
+        ${question.answers.map((answer, i) => `
+          <button class="quiz-option" data-answer="${i}">${escapeHTML(answer)}</button>
+        `).join("")}
+      </div>
+      <div id="quizFeedback"></div>
+    `);
+
+    $$(".quiz-option").forEach(button => {
+      button.addEventListener("click", () => {
+        $$(".quiz-option").forEach(option => option.disabled = true);
+
+        const selected = question.answers[Number(button.dataset.answer)];
+        const correct = selected === question.correct;
+
+        button.classList.add(correct ? "correct" : "incorrect");
+
+        if (!correct) {
+          $$(".quiz-option").forEach(option => {
+            if (option.textContent === question.correct) {
+              option.classList.add("correct");
             }
           });
-
-          result.appendChild(button);
-        });
-      });
-    }
-  );
-}
-
-/* =========================================================
-   STUDY PLANNER
-   ========================================================= */
-
-function openPlanner() {
-  openFeature(
-    "Lernplaner",
-    "Plane deine nächsten Lernaufgaben direkt im Browser.",
-    root => {
-      let tasks = loadStorage(STORAGE.planner, []);
-
-      const taskInput = featureField(root, "Lernaufgabe", "z. B. Mathe Kapitel 3");
-      const dateInput = featureField(root, "Datum", "", "date");
-      const result = featureResult(root);
-
-      function render() {
-        result.innerHTML = "";
-
-        if (!tasks.length) {
-          result.textContent = "Noch keine Lernaufgaben geplant.";
-          return;
         }
 
-        tasks.forEach((task, index) => {
-          const row = document.createElement("div");
-          row.style.display = "flex";
-          row.style.alignItems = "center";
-          row.style.justifyContent = "space-between";
-          row.style.gap = "10px";
-          row.style.padding = "9px 0";
-          row.style.borderBottom = "1px solid var(--line)";
+        const feedback = $("#quizFeedback");
+        feedback.innerHTML = `
+          <div class="result-box">${correct ? "Richtig beantwortet!" : "Leider nicht richtig."}</div>
+          <button class="primary-button" id="nextQuizQuestion">${index + 1 === currentQuiz.length ? "Ergebnis anzeigen" : "Nächste Frage"}</button>
+        `;
 
-          const label = document.createElement("span");
-          label.textContent = `${task.done ? "✓ " : ""}${task.title} — ${task.date || "Kein Datum"}`;
-          label.style.textDecoration = task.done ? "line-through" : "none";
-
-          const actions = document.createElement("div");
-          actions.style.display = "flex";
-          actions.style.gap = "5px";
-
-          const done = document.createElement("button");
-          done.type = "button";
-          done.textContent = task.done ? "Offen" : "Erledigt";
-          done.addEventListener("click", () => {
-            tasks[index].done = !tasks[index].done;
-            saveStorage(STORAGE.planner, tasks);
-            render();
-          });
-
-          const remove = document.createElement("button");
-          remove.type = "button";
-          remove.textContent = "Löschen";
-          remove.addEventListener("click", () => {
-            tasks.splice(index, 1);
-            saveStorage(STORAGE.planner, tasks);
-            render();
-          });
-
-          actions.append(done, remove);
-          row.append(label, actions);
-          result.appendChild(row);
+        $("#nextQuizQuestion").addEventListener("click", () => {
+          runQuiz(index + 1, score + (correct ? 1 : 0));
         });
+      });
+    });
+  }
+
+  /* =======================================================
+     LEARNING PLANNER
+     ======================================================= */
+
+  function openPlanner() {
+    openModal("Dein Lernplan", `
+      <p class="muted-text">Erstelle Aufgaben und hake sie ab, wenn du fertig bist.</p>
+      <label for="taskName">Was möchtest du lernen?</label>
+      <input id="taskName" placeholder="z. B. Mathematik Kapitel 3">
+      <label for="taskDate">Bis wann?</label>
+      <input id="taskDate" type="date">
+      <button class="primary-button" id="addTask">Aufgabe hinzufügen</button>
+      <div id="taskList" style="margin-top:20px"></div>
+    `);
+
+    renderTasks();
+
+    $("#addTask").addEventListener("click", () => {
+      const title = $("#taskName").value.trim();
+      const date = $("#taskDate").value;
+
+      if (!title) {
+        toast("Bitte eine Aufgabe eingeben.", "error");
+        return;
       }
 
-      featureButton(root, "Aufgabe hinzufügen", () => {
-        if (!taskInput.value.trim()) {
-          showToast("Bitte eine Lernaufgabe eingeben.");
-          return;
-        }
-
-        tasks.push({
-          title: taskInput.value.trim(),
-          date: dateInput.value,
-          done: false
-        });
-
-        saveStorage(STORAGE.planner, tasks);
-        taskInput.value = "";
-        render();
+      data.tasks.push({
+        id: Date.now(),
+        title,
+        date,
+        done: false
       });
 
-      render();
+      saveData();
+      $("#taskName").value = "";
+      renderTasks();
+      toast("Aufgabe gespeichert.");
+    });
+  }
+
+  function renderTasks() {
+    const container = $("#taskList");
+    if (!container) return;
+
+    if (!data.tasks.length) {
+      container.innerHTML = '<p class="muted-text">Noch keine Aufgaben vorhanden.</p>';
+      return;
     }
-  );
-}
 
-/* =========================================================
-   TEACHER STUDIO
-   ========================================================= */
+    container.innerHTML = data.tasks.map(task => `
+      <div class="task-row" style="display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--border)">
+        <input type="checkbox" data-task-check="${task.id}" ${task.done ? "checked" : ""} aria-label="Aufgabe erledigt">
+        <span style="flex:1;${task.done ? "text-decoration:line-through;opacity:.5" : ""}">${escapeHTML(task.title)}${task.date ? `<small style="display:block;color:var(--muted)">${escapeHTML(task.date)}</small>` : ""}</span>
+        <button class="secondary-button" data-task-delete="${task.id}" style="min-height:30px;padding:0 9px">×</button>
+      </div>
+    `).join("");
 
-function openWorksheet() {
-  openFeature(
-    "Arbeitsblatt-Generator",
-    "Erstelle eine einfache Aufgaben-Vorlage zum Kopieren oder Drucken.",
-    root => {
-      const subject = featureField(root, "Fach", "z. B. Mathematik");
-      const topic = featureField(root, "Thema", "z. B. Bruchrechnung");
-      const level = featureField(root, "Klassenstufe", "z. B. 7");
-      const tasks = featureTextarea(root, "Aufgaben", "1. ...\n2. ...\n3. ...");
-      const result = featureResult(root);
+    $$("[data-task-check]", container).forEach(input => {
+      input.addEventListener("change", () => {
+        const task = data.tasks.find(item => item.id === Number(input.dataset.taskCheck));
+        if (!task) return;
 
-      featureButton(root, "Arbeitsblatt erstellen", () => {
-        if (!subject.value.trim() || !topic.value.trim() || !tasks.value.trim()) {
-          showToast("Bitte Fach, Thema und Aufgaben ausfüllen.");
-          return;
-        }
+        if (input.checked && !task.done) data.stats.completedTasks++;
+        if (!input.checked && task.done) data.stats.completedTasks = Math.max(0, data.stats.completedTasks - 1);
 
-        const output =
-          `ARBEITSBLATT\n\nFach: ${subject.value}\nThema: ${topic.value}\nKlasse: ${level.value}\n\nName: ____________________  Datum: ______________\n\nAUFGABEN\n${tasks.value}`;
-
-        result.textContent = output;
-        featureCopy(root, output);
+        task.done = input.checked;
+        saveData();
+        renderTasks();
       });
-    }
-  );
-}
+    });
 
-function openTeacherQuiz() {
-  openFeature(
-    "Quiz-Generator",
-    "Erstelle Fragen und Antwortmöglichkeiten für deinen Unterricht.",
-    root => {
-      const topic = featureField(root, "Thema", "z. B. Planeten");
-      const amount = featureField(root, "Anzahl der Fragen", "z. B. 5", "number", "5");
-      const questions = featureTextarea(root, "Fragen und Lösungen", "Frage 1: ...\nLösung: ...");
-      const result = featureResult(root);
-
-      featureButton(root, "Quiz-Vorlage erstellen", () => {
-        if (!topic.value.trim() || !questions.value.trim()) {
-          showToast("Bitte Thema und Fragen eintragen.");
-          return;
-        }
-
-        const output =
-          `QUIZ: ${topic.value}\nAnzahl: ${amount.value}\n\n${questions.value}`;
-
-        result.textContent = output;
-        featureCopy(root, output);
+    $$("[data-task-delete]", container).forEach(button => {
+      button.addEventListener("click", () => {
+        data.tasks = data.tasks.filter(task => task.id !== Number(button.dataset.taskDelete));
+        saveData();
+        renderTasks();
       });
-    }
-  );
-}
+    });
+  }
 
-function openLessonPlan() {
-  openFeature(
-    "Unterrichtsplaner",
-    "Strukturiere eine Unterrichtsstunde in einzelne Phasen.",
-    root => {
-      const subject = featureField(root, "Fach", "z. B. Biologie");
-      const topic = featureField(root, "Stundenthema", "z. B. Ökosystem Wald");
-      const duration = featureField(root, "Dauer in Minuten", "z. B. 45", "number", "45");
-      const goal = featureTextarea(root, "Lernziel", "Was sollen die Lernenden können?");
-      const result = featureResult(root);
+  /* =======================================================
+     GRADE CALCULATOR
+     ======================================================= */
 
-      featureButton(root, "Stundenplan erstellen", () => {
-        if (!subject.value.trim() || !topic.value.trim()) {
-          showToast("Bitte Fach und Thema eingeben.");
-          return;
-        }
+  function openGradeCalculator() {
+    openModal("Notenrechner", `
+      <p class="muted-text">Berechne den Durchschnitt deiner Noten.</p>
+      <label for="gradeValues">Noten eingeben</label>
+      <input id="gradeValues" placeholder="z. B. 2, 1, 3, 2">
+      <button class="primary-button" id="calculateGrade">Durchschnitt berechnen</button>
+      <div id="gradeResult"></div>
+      <p class="muted-text">Bitte nutze die Noten-Skala deines Schulsystems. Der Rechner bildet einen einfachen arithmetischen Durchschnitt.</p>
+    `);
 
-        const total = Math.max(10, Number(duration.value) || 45);
-        const intro = Math.round(total * 0.15);
-        const main = Math.round(total * 0.65);
-        const end = total - intro - main;
+    $("#calculateGrade").addEventListener("click", () => {
+      const values = $("#gradeValues").value
+        .split(/[;, ]+/)
+        .map(value => Number(value.replace(",", ".")))
+        .filter(value => Number.isFinite(value) && value > 0 && value <= 6);
 
-        const output =
-          `UNTERRICHTSPLAN\nFach: ${subject.value}\nThema: ${topic.value}\nDauer: ${total} Minuten\n\n` +
-          `1. Einstieg — ${intro} Minuten\nAktivierung und Hinführung zum Thema.\n\n` +
-          `2. Erarbeitung — ${main} Minuten\nInhalte erarbeiten und Aufgaben bearbeiten.\n\n` +
-          `3. Sicherung — ${end} Minuten\nErgebnisse zusammenfassen und Lernziel überprüfen.\n\n` +
-          `Lernziel: ${goal.value || "Noch nicht festgelegt."}`;
+      if (!values.length) {
+        toast("Bitte gültige Noten zwischen 1 und 6 eingeben.", "error");
+        return;
+      }
 
-        result.textContent = output;
-        featureCopy(root, output);
-      });
-    }
-  );
-}
+      const average = values.reduce((sum, value) => sum + value, 0) / values.length;
 
-function openSimplify() {
-  openFeature(
-    "Text vereinfachen",
-    "Vereinfacht lange Sätze mit einfachen Regeln. Das ist keine KI-gestützte Prüfung.",
-    root => {
-      const text = featureTextarea(root, "Ausgangstext", "Text hier einfügen...");
-      const result = featureResult(root);
-
-      featureButton(root, "Text vereinfachen", () => {
-        if (!text.value.trim()) {
-          showToast("Bitte zuerst einen Text eingeben.");
-          return;
-        }
-
-        let output = text.value
-          .replace(/\baufgrund der Tatsache, dass\b/gi, "weil")
-          .replace(/\bin Bezug auf\b/gi, "zu")
-          .replace(/\bzum gegenwärtigen Zeitpunkt\b/gi, "jetzt")
-          .replace(/\beine Vielzahl von\b/gi, "viele")
-          .replace(/\bim Rahmen von\b/gi, "bei")
-          .replace(/\bdurchführen\b/gi, "machen")
-          .replace(/\bvornehmen\b/gi, "machen")
-          .replace(/\bverwenden\b/gi, "nutzen");
-
-        output = output.replace(/\s+/g, " ").trim();
-        result.textContent = output;
-        featureCopy(root, output);
-      });
-    }
-  );
-}
-
-/* =========================================================
-   CREATOR STUDIO
-   ========================================================= */
-
-function openTextEditor() {
-  openFeature(
-    "Text-Editor",
-    "Schreibe und bearbeite Texte direkt in ToolForge.",
-    root => {
-      const title = featureField(root, "Dokumenttitel", "Mein Dokument");
-      const text = featureTextarea(root, "Inhalt", "Hier schreiben...");
-      const result = featureResult(root);
-
-      featureButton(root, "Text speichern", () => {
-        const output = `${title.value || "Mein Dokument"}\n\n${text.value}`;
-        result.textContent = "Dein Text ist bereit zum Kopieren.";
-        featureCopy(root, output);
-      });
-
-      featureButton(root, "Text herunterladen", () => {
-        downloadText(`${title.value || "dokument"}.txt`, text.value);
-      });
-    }
-  );
-}
-
-function openCodeStudio() {
-  openFeature(
-    "Code Studio",
-    "Schreibe HTML, CSS oder JavaScript und exportiere deinen Code.",
-    root => {
-      const language = document.createElement("select");
-      language.className = "tool-label";
-      language.innerHTML = `
-        <option value="html">HTML</option>
-        <option value="css">CSS</option>
-        <option value="javascript">JavaScript</option>
+      $("#gradeResult").innerHTML = `
+        <div class="result-box">
+          <strong>Dein Durchschnitt: ${average.toFixed(2).replace(".", ",")}</strong>
+          <p>${values.length} Note(n) berücksichtigt.</p>
+        </div>
       `;
-      root.appendChild(language);
+    });
+  }
 
-      const code = featureTextarea(root, "Dein Code", "Code hier eingeben...");
-      code.style.minHeight = "220px";
-      const result = featureResult(root);
+  /* =======================================================
+     FOCUS TIMER
+     ======================================================= */
 
-      featureButton(root, "Code herunterladen", () => {
-        if (!code.value.trim()) {
-          showToast("Bitte zuerst Code eingeben.");
-          return;
-        }
+  function openTimer() {
+    stopTimer();
 
-        const extensions = {
-          html: "html",
-          css: "css",
-          javascript: "js"
-        };
+    openModal("Fokus-Timer", `
+      <div style="text-align:center;padding:18px 0">
+        <div id="timerDisplay" style="font-family:Manrope;font-size:58px;font-weight:800;letter-spacing:-3px">25:00</div>
+        <p class="muted-text">Konzentriere dich auf eine Sache.</p>
+      </div>
+      <label for="timerMinutes">Dauer in Minuten</label>
+      <input id="timerMinutes" type="number" min="1" max="180" value="25">
+      <div class="button-row">
+        <button class="primary-button" id="timerStart">Start</button>
+        <button class="secondary-button" id="timerPause">Pause</button>
+        <button class="secondary-button" id="timerReset">Reset</button>
+      </div>
+    `);
 
-        downloadText(`toolforge-code.${extensions[language.value]}`, code.value);
-        result.textContent = "Datei wurde für den Download vorbereitet.";
-      });
+    $("#timerStart").addEventListener("click", startTimer);
+    $("#timerPause").addEventListener("click", stopTimer);
+    $("#timerReset").addEventListener("click", resetTimer);
 
-      featureButton(root, "Code kopieren", () => copyText(code.value));
+    $("#timerMinutes").addEventListener("change", () => {
+      if (timerRunning) return;
+
+      const minutes = Number($("#timerMinutes").value);
+      if (!Number.isFinite(minutes) || minutes < 1 || minutes > 180) return;
+
+      timerRemaining = Math.round(minutes * 60);
+      updateTimerDisplay();
+    });
+
+    updateTimerDisplay();
+  }
+
+  function updateTimerDisplay() {
+    const minutes = Math.floor(timerRemaining / 60);
+    const seconds = timerRemaining % 60;
+    setText("#timerDisplay", `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`);
+  }
+
+  function startTimer() {
+    if (timerRunning || !activeModal) return;
+
+    timerRunning = true;
+
+    timerInterval = window.setInterval(() => {
+      timerRemaining = Math.max(0, timerRemaining - 1);
+      updateTimerDisplay();
+
+      if (timerRemaining <= 0) {
+        stopTimer();
+        toast("Deine Lernzeit ist vorbei!", "success");
+      }
+    }, 1000);
+  }
+
+  function stopTimer() {
+    timerRunning = false;
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
     }
-  );
-}
+  }
 
-function openIdeas() {
-  openFeature(
-    "Ideensammlung",
-    "Sammle deine Ideen lokal in deinem Browser.",
-    root => {
-      let ideas = loadStorage(STORAGE.ideas, []);
+  function resetTimer() {
+    stopTimer();
 
-      const input = featureTextarea(root, "Neue Idee", "Beschreibe deine Idee...");
-      const result = featureResult(root);
+    const minutes = Number($("#timerMinutes")?.value || 25);
+    timerRemaining = Math.max(1, Math.min(180, minutes)) * 60;
+    updateTimerDisplay();
+  }
 
-      function render() {
-        result.innerHTML = "";
+  /* =======================================================
+     TEXT TOOLS
+     ======================================================= */
 
-        if (!ideas.length) {
-          result.textContent = "Noch keine Ideen gespeichert.";
-          return;
-        }
+  function openTextTool(mode) {
+    const configs = {
+      text: {
+        title: "Text-Werkstatt",
+        label: "Dein Text",
+        placeholder: "Text hier einfügen …"
+      },
+      simplify: {
+        title: "Text vereinfachen",
+        label: "Text zum Vereinfachen",
+        placeholder: "Füge deinen Text ein …"
+      }
+    };
 
-        ideas.forEach((idea, index) => {
-          const row = document.createElement("div");
-          row.style.display = "flex";
-          row.style.justifyContent = "space-between";
-          row.style.alignItems = "center";
-          row.style.gap = "10px";
-          row.style.padding = "9px 0";
-          row.style.borderBottom = "1px solid var(--line)";
+    const config = configs[mode] || configs.text;
 
-          const text = document.createElement("span");
-          text.textContent = idea;
+    openModal(config.title, `
+      <label for="textInput">${config.label}</label>
+      <textarea id="textInput" placeholder="${config.placeholder}"></textarea>
+      <div class="button-row">
+        <button class="primary-button" id="processText">${mode === "simplify" ? "Vereinfachen" : "Analysieren"}</button>
+        <button class="secondary-button" id="copyTextResult">Kopieren</button>
+      </div>
+      <div id="textResult"></div>
+    `);
 
-          const remove = document.createElement("button");
-          remove.type = "button";
-          remove.textContent = "Löschen";
-          remove.addEventListener("click", () => {
-            ideas.splice(index, 1);
-            saveStorage(STORAGE.ideas, ideas);
-            render();
-          });
+    $("#processText").addEventListener("click", () => {
+      const text = $("#textInput").value.trim();
 
-          row.append(text, remove);
-          result.appendChild(row);
-        });
+      if (!text) {
+        toast("Bitte einen Text eingeben.", "error");
+        return;
       }
 
-      featureButton(root, "Idee speichern", () => {
-        if (!input.value.trim()) {
-          showToast("Bitte eine Idee eingeben.");
-          return;
-        }
+      let result;
 
-        ideas.unshift(input.value.trim());
-        saveStorage(STORAGE.ideas, ideas);
-        input.value = "";
-        render();
+      if (mode === "simplify") {
+        result = simplifyText(text);
+      } else {
+        const words = text.match(/\b[\p{L}\p{N}]+\b/gu) || [];
+        const sentences = text.split(/[.!?]+/).filter(part => part.trim());
+        result = `Wörter: ${words.length}\nZeichen: ${text.length}\nSätze: ${sentences.length}\n\n${text}`;
+      }
+
+      $("#textResult").innerHTML = `<div class="result-box" id="textOutput">${escapeHTML(result)}</div>`;
+    });
+
+    $("#copyTextResult").addEventListener("click", async () => {
+      const output = $("#textOutput");
+      if (!output) return toast("Erstelle zuerst ein Ergebnis.", "error");
+      await copyText(output.textContent);
+    });
+  }
+
+  function simplifyText(text) {
+    const replacements = [
+      [/\baufgrund der Tatsache, dass\b/gi, "weil"],
+      [/\bin der Lage sein\b/gi, "können"],
+      [/\bzur Durchführung bringen\b/gi, "durchführen"],
+      [/\beine Entscheidung treffen\b/gi, "entscheiden"],
+      [/\bim Hinblick auf\b/gi, "für"],
+      [/\bunter Berücksichtigung\b/gi, "mit"],
+      [/\bdes Weiteren\b/gi, "außerdem"],
+      [/\bfolglich\b/gi, "deshalb"],
+      [/\bjedoch\b/gi, "aber"],
+      [/\bbeziehungsweise\b/gi, "oder"]
+    ];
+
+    let result = text;
+    replacements.forEach(([pattern, replacement]) => {
+      result = result.replace(pattern, replacement);
+    });
+
+    return result;
+  }
+
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("In die Zwischenablage kopiert.");
+    } catch (error) {
+      toast("Kopieren ist in diesem Browser nicht verfügbar.", "error");
+    }
+  }
+
+  /* =======================================================
+     TEACHER TOOLS
+     ======================================================= */
+
+  function openWorksheet() {
+    openModal("Arbeitsblatt-Generator", `
+      <p class="muted-text">Erstelle ein strukturiertes Arbeitsblatt als Textvorlage.</p>
+      <label for="worksheetSubject">Fach</label>
+      <input id="worksheetSubject" placeholder="z. B. Mathematik">
+      <label for="worksheetTopic">Thema</label>
+      <input id="worksheetTopic" placeholder="z. B. Bruchrechnung">
+      <label for="worksheetLevel">Klassenstufe</label>
+      <input id="worksheetLevel" placeholder="z. B. Klasse 7">
+      <label for="worksheetCount">Anzahl der Aufgaben</label>
+      <input id="worksheetCount" type="number" min="1" max="20" value="5">
+      <button class="primary-button" id="generateWorksheet">Arbeitsblatt erstellen</button>
+      <div id="worksheetResult"></div>
+    `);
+
+    $("#generateWorksheet").addEventListener("click", () => {
+      const subject = $("#worksheetSubject").value.trim();
+      const topic = $("#worksheetTopic").value.trim();
+      const level = $("#worksheetLevel").value.trim();
+      const count = Math.max(1, Math.min(20, Number($("#worksheetCount").value) || 5));
+
+      if (!subject || !topic || !level) {
+        toast("Bitte Fach, Thema und Klassenstufe angeben.", "error");
+        return;
+      }
+
+      const result = [
+        `ARBEITSBLATT: ${subject}`,
+        `Thema: ${topic}`,
+        `Klasse: ${level}`,
+        "",
+        "Name: ____________________   Datum: ______________",
+        "",
+        ...Array.from({ length: count }, (_, index) =>
+          `${index + 1}. ${createExercisePrompt(subject, topic)}\n\nAntwort: __________________________________\n`
+        )
+      ].join("\n");
+
+      showGeneratedResult("worksheetResult", result, "Arbeitsblatt");
+    });
+  }
+
+  function createExercisePrompt(subject, topic) {
+    const templates = [
+      `Erkläre die wichtigsten Grundlagen von "${topic}".`,
+      `Nenne drei wichtige Merkmale von "${topic}".`,
+      `Gib ein eigenes Beispiel zum Thema "${topic}".`,
+      `Welche Fehler sollte man bei "${topic}" vermeiden?`,
+      `Fasse die wichtigsten Erkenntnisse zu "${topic}" zusammen.`
+    ];
+
+    return `${templates[Math.floor(Math.random() * templates.length)]} (${subject})`;
+  }
+
+  function openTeacherQuiz() {
+    openModal("Test-Generator", `
+      <p class="muted-text">Erstelle eine Testvorlage mit Fragen und Bewertungshinweisen.</p>
+      <label for="testSubject">Fach</label>
+      <input id="testSubject" placeholder="z. B. Biologie">
+      <label for="testTopic">Thema</label>
+      <input id="testTopic" placeholder="z. B. Ökosystem Wald">
+      <label for="testLevel">Klasse</label>
+      <input id="testLevel" placeholder="z. B. Klasse 8">
+      <button class="primary-button" id="generateTest">Testvorlage erstellen</button>
+      <div id="testResult"></div>
+    `);
+
+    $("#generateTest").addEventListener("click", () => {
+      const subject = $("#testSubject").value.trim();
+      const topic = $("#testTopic").value.trim();
+      const level = $("#testLevel").value.trim();
+
+      if (!subject || !topic || !level) {
+        toast("Bitte alle Felder ausfüllen.", "error");
+        return;
+      }
+
+      const result = [
+        `WISSENSTEST – ${subject}`,
+        `Thema: ${topic}`,
+        `Klasse: ${level}`,
+        "",
+        "Name: _____________________ Datum: _____________",
+        "",
+        "Teil A – Grundlagen",
+        `1. Erkläre den Begriff "${topic}".`,
+        "2. Nenne drei wichtige Eigenschaften.",
+        "",
+        "Teil B – Anwendung",
+        `3. Beschreibe ein Beispiel aus dem Alltag, das mit "${topic}" zusammenhängt.`,
+        "4. Wende dein Wissen auf eine neue Situation an.",
+        "",
+        "Teil C – Reflexion",
+        "5. Welche Erkenntnis findest du besonders wichtig? Begründe deine Antwort.",
+        "",
+        "Bewertung: Punkte und Notenschlüssel durch die Lehrkraft festlegen."
+      ].join("\n");
+
+      showGeneratedResult("testResult", result, "Testvorlage");
+    });
+  }
+
+  function openLessonPlanner() {
+    openModal("Stundenplaner", `
+      <p class="muted-text">Strukturiere eine Unterrichtsstunde in sinnvolle Phasen.</p>
+      <label for="lessonSubject">Fach und Thema</label>
+      <input id="lessonSubject" placeholder="z. B. Geschichte – Industrialisierung">
+      <label for="lessonDuration">Dauer in Minuten</label>
+      <input id="lessonDuration" type="number" min="15" max="180" value="45">
+      <label for="lessonGoal">Lernziel</label>
+      <textarea id="lessonGoal" placeholder="Was sollen die Schüler am Ende können?"></textarea>
+      <button class="primary-button" id="generateLesson">Stundenstruktur erstellen</button>
+      <div id="lessonResult"></div>
+    `);
+
+    $("#generateLesson").addEventListener("click", () => {
+      const subject = $("#lessonSubject").value.trim();
+      const duration = Math.max(15, Math.min(180, Number($("#lessonDuration").value) || 45));
+      const goal = $("#lessonGoal").value.trim();
+
+      if (!subject || !goal) {
+        toast("Bitte Thema und Lernziel eingeben.", "error");
+        return;
+      }
+
+      const phases = [
+        ["Einstieg", 0.15, "Vorwissen aktivieren und Interesse wecken."],
+        ["Erarbeitung", 0.4, "Neuen Inhalt erarbeiten und zentrale Begriffe klären."],
+        ["Übung", 0.3, "Das Gelernte selbstständig anwenden."],
+        ["Sicherung", 0.15, "Ergebnisse zusammenfassen und Lernziel überprüfen."]
+      ];
+
+      let elapsed = 0;
+
+      const lines = [
+        `UNTERRICHTSPLAN: ${subject}`,
+        `Gesamtdauer: ${duration} Minuten`,
+        `Lernziel: ${goal}`,
+        ""
+      ];
+
+      phases.forEach(([name, share, description], index) => {
+        const minutes = index === phases.length - 1
+          ? duration - elapsed
+          : Math.round(duration * share);
+
+        lines.push(`${elapsed}–${elapsed + minutes} Min. | ${name}`);
+        lines.push(description);
+        lines.push("");
+        elapsed += minutes;
       });
 
-      render();
+      lines.push("Materialien und Differenzierung: vor der Stunde ergänzen.");
+      showGeneratedResult("lessonResult", lines.join("\n"), "Unterrichtsplan");
+    });
+  }
+
+  function showGeneratedResult(containerId, result, type) {
+    const container = $(`#${containerId}`);
+    if (!container) return;
+
+    const box = document.createElement("div");
+    box.className = "result-box";
+    box.textContent = result;
+
+    const saveButton = document.createElement("button");
+    saveButton.className = "secondary-button";
+    saveButton.textContent = "In Sammlung speichern";
+
+    saveButton.addEventListener("click", () => {
+      addToLibrary(type, `${type} – ${new Date().toLocaleDateString("de-DE")}`, result);
+    });
+
+    const copyButton = document.createElement("button");
+    copyButton.className = "secondary-button";
+    copyButton.textContent = "Kopieren";
+    copyButton.addEventListener("click", () => copyText(result));
+
+    container.replaceChildren(box, saveButton, copyButton);
+  }
+
+  /* =======================================================
+     GENERAL TOOL REGISTRY
+     ======================================================= */
+
+  const tools = [
+    { id: "flashcards", name: "Lernkarten", category: "learning", icon: "▤", description: "Erstelle eigene Karteikarten und wiederhole dein Wissen." },
+    { id: "quiz", name: "Quiz-Studio", category: "learning", icon: "?", description: "Erstelle Fragen und teste dein Wissen." },
+    { id: "planner", name: "Lernplaner", category: "learning", icon: "▦", description: "Organisiere deine Lernziele und Aufgaben." },
+    { id: "grade", name: "Notenrechner", category: "math", icon: "%", description: "Berechne deinen Notendurchschnitt." },
+    { id: "timer", name: "Fokus-Timer", category: "time", icon: "◷", description: "Arbeite mit konzentrierten Lernphasen." },
+    { id: "text", name: "Text-Werkstatt", category: "writing", icon: "Aa", description: "Analysiere Wortzahl, Zeichen und Sätze." },
+    { id: "simplify", name: "Text vereinfachen", category: "writing", icon: "✎", description: "Ersetze einige komplizierte Formulierungen." },
+    { id: "worksheet", name: "Arbeitsblatt-Generator", category: "learning", icon: "▧", description: "Erstelle eine einfache Aufgaben-Vorlage." },
+    { id: "teacherquiz", name: "Test-Generator", category: "learning", icon: "?", description: "Erstelle eine Test-Vorlage für den Unterricht." },
+    { id: "lesson", name: "Stundenplaner", category: "time", icon: "▦", description: "Strukturiere eine Unterrichtsstunde." },
+    { id: "calculator", name: "Taschenrechner", category: "math", icon: "＋", description: "Rechne direkt im Browser." },
+    { id: "percentage", name: "Prozentrechner", category: "math", icon: "%", description: "Berechne Prozentwerte und Anteile." },
+    { id: "average", name: "Durchschnitt", category: "math", icon: "∑", description: "Berechne den Durchschnitt mehrerer Zahlen." },
+    { id: "wordcount", name: "Wortzähler", category: "writing", icon: "Aa", description: "Zähle Wörter und Zeichen in einem Text." },
+    { id: "case", name: "Groß-/Kleinschreibung", category: "writing", icon: "Ab", description: "Ändere die Schreibweise eines Textes." },
+    { id: "password", name: "Passwort-Generator", category: "other", icon: "⌑", description: "Erstelle ein zufälliges Passwort." },
+    { id: "random", name: "Zufallszahl", category: "other", icon: "⚄", description: "Ziehe eine zufällige Zahl aus einem Bereich." },
+    { id: "dice", name: "Würfel", category: "other", icon: "⚄", description: "Würfle mit einem virtuellen Würfel." },
+    { id: "date", name: "Tage-Rechner", category: "time", icon: "▦", description: "Berechne die Tage zwischen zwei Daten." },
+    { id: "countdown", name: "Countdown", category: "time", icon: "◷", description: "Berechne die Zeit bis zu einem Datum." }
+  ];
+
+  function renderTools() {
+    const grid = $("#toolsGrid");
+    if (!grid) return;
+
+    const search = ($("#toolSearch")?.value || "").trim().toLowerCase();
+    const category = $("#toolCategory")?.value || "all";
+
+    const filtered = tools.filter(tool => {
+      const matchesSearch = `${tool.name} ${tool.description}`.toLowerCase().includes(search);
+      const matchesCategory = category === "all" || tool.category === category;
+      return matchesSearch && matchesCategory;
+    });
+
+    grid.innerHTML = "";
+
+    filtered.forEach(tool => {
+      const button = document.createElement("button");
+      button.className = "tool-card";
+      button.dataset.tool = tool.id;
+
+      const icon = document.createElement("span");
+      icon.className = "tool-card-icon";
+      icon.textContent = tool.icon;
+
+      const title = document.createElement("strong");
+      title.textContent = tool.name;
+
+      const description = document.createElement("p");
+      description.textContent = tool.description;
+
+      const footer = document.createElement("span");
+      footer.textContent = "Werkzeug öffnen →";
+
+      button.append(icon, title, description, footer);
+      grid.appendChild(button);
+    });
+
+    const empty = $("#toolsEmpty");
+    if (empty) empty.hidden = filtered.length > 0;
+  }
+
+  function bindToolSearch() {
+    $("#toolSearch")?.addEventListener("input", renderTools);
+    $("#toolCategory")?.addEventListener("change", renderTools);
+  }
+
+  /* =======================================================
+     BASIC TOOLS
+     ======================================================= */
+
+  function openCalculator() {
+    openModal("Taschenrechner", `
+      <label for="calcInput">Rechnung eingeben</label>
+      <input id="calcInput" inputmode="decimal" placeholder="z. B. (25 + 15) * 2">
+      <button class="primary-button" id="calcButton">Berechnen</button>
+      <div id="calcResult"></div>
+      <p class="muted-text">Erlaubt: Zahlen, +, -, *, /, Klammern und Dezimalzahlen.</p>
+    `);
+
+    $("#calcButton").addEventListener("click", () => {
+      const expression = $("#calcInput").value.trim();
+
+      if (!expression || !/^[\d+\-*/().,\s]+$/.test(expression)) {
+        toast("Bitte eine gültige Rechnung eingeben.", "error");
+        return;
+      }
+
+      try {
+        const normalized = expression.replace(/,/g, ".");
+        const result = Function(`"use strict"; return (${normalized})`)();
+
+        if (!Number.isFinite(result)) throw new Error("Ungültiges Ergebnis");
+
+        $("#calcResult").innerHTML = `<div class="result-box">Ergebnis: ${escapeHTML(result)}</div>`;
+      } catch {
+        toast("Diese Rechnung konnte nicht berechnet werden.", "error");
+      }
+    });
+  }
+
+  function openPercentage() {
+    openModal("Prozentrechner", `
+      <label for="percentBase">Grundwert</label>
+      <input id="percentBase" type="number" placeholder="z. B. 200">
+      <label for="percentRate">Prozent</label>
+      <input id="percentRate" type="number" placeholder="z. B. 15">
+      <button class="primary-button" id="percentCalculate">Berechnen</button>
+      <div id="percentResult"></div>
+    `);
+
+    $("#percentCalculate").addEventListener("click", () => {
+      const base = Number($("#percentBase").value);
+      const rate = Number($("#percentRate").value);
+
+      if (!Number.isFinite(base) || !Number.isFinite(rate)) {
+        toast("Bitte beide Werte eingeben.", "error");
+        return;
+      }
+
+      const result = base * rate / 100;
+      $("#percentResult").innerHTML = `<div class="result-box">${rate}% von ${base} = ${result}</div>`;
+    });
+  }
+
+  function openAverage() {
+    openModal("Durchschnittsrechner", `
+      <label for="averageValues">Zahlen eingeben</label>
+      <input id="averageValues" placeholder="z. B. 12, 15, 18, 20">
+      <button class="primary-button" id="averageCalculate">Durchschnitt berechnen</button>
+      <div id="averageResult"></div>
+    `);
+
+    $("#averageCalculate").addEventListener("click", () => {
+      const numbers = $("#averageValues").value
+        .split(/[;, ]+/)
+        .map(Number)
+        .filter(Number.isFinite);
+
+      if (!numbers.length) {
+        toast("Bitte gültige Zahlen eingeben.", "error");
+        return;
+      }
+
+      const result = numbers.reduce((a, b) => a + b, 0) / numbers.length;
+      $("#averageResult").innerHTML = `<div class="result-box">Durchschnitt: ${result.toFixed(2)}</div>`;
+    });
+  }
+
+  function openWordCount() {
+    openModal("Wortzähler", `
+      <label for="wordInput">Dein Text</label>
+      <textarea id="wordInput" placeholder="Text hier einfügen …"></textarea>
+      <div class="result-box" id="wordStats">0 Wörter · 0 Zeichen · 0 Sätze</div>
+    `);
+
+    $("#wordInput").addEventListener("input", () => {
+      const value = $("#wordInput").value;
+      const words = value.trim() ? value.trim().split(/\s+/).length : 0;
+      const sentences = value.split(/[.!?]+/).filter(s => s.trim()).length;
+
+      setText("#wordStats", `${words} Wörter · ${value.length} Zeichen · ${sentences} Sätze`);
+    });
+  }
+
+  function openCaseConverter() {
+    openModal("Schreibweise ändern", `
+      <label for="caseInput">Text</label>
+      <textarea id="caseInput" placeholder="Dein Text …"></textarea>
+      <div class="button-row">
+        <button class="secondary-button" data-case="upper">GROSS</button>
+        <button class="secondary-button" data-case="lower">klein</button>
+        <button class="secondary-button" data-case="title">Titel</button>
+      </div>
+      <label for="caseResult">Ergebnis</label>
+      <textarea id="caseResult" readonly></textarea>
+      <button class="primary-button" id="copyCase">Ergebnis kopieren</button>
+    `);
+
+    $$("[data-case]").forEach(button => {
+      button.addEventListener("click", () => {
+        const value = $("#caseInput").value;
+        const mode = button.dataset.case;
+
+        let result = value;
+
+        if (mode === "upper") result = value.toLocaleUpperCase("de-DE");
+        if (mode === "lower") result = value.toLocaleLowerCase("de-DE");
+        if (mode === "title") {
+          result = value.toLocaleLowerCase("de-DE").replace(/(^|[\s.!?])\p{L}/gu, match => match.toLocaleUpperCase("de-DE"));
+        }
+
+        $("#caseResult").value = result;
+      });
+    });
+
+    $("#copyCase").addEventListener("click", () => copyText($("#caseResult").value));
+  }
+
+  function openPassword() {
+    openModal("Passwort-Generator", `
+      <label for="passwordLength">Passwortlänge</label>
+      <input id="passwordLength" type="number" min="8" max="64" value="18">
+      <label><input id="passwordSymbols" type="checkbox" checked> Sonderzeichen verwenden</label>
+      <button class="primary-button" id="makePassword">Passwort erzeugen</button>
+      <div id="passwordResult"></div>
+    `);
+
+    $("#makePassword").addEventListener("click", () => {
+      const length = Math.max(8, Math.min(64, Number($("#passwordLength").value) || 18));
+      const symbols = $("#passwordSymbols").checked;
+      const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" + (symbols ? "!@#$%&*+-_?" : "");
+
+      const random = new Uint32Array(length);
+      crypto.getRandomValues(random);
+
+      const password = Array.from(random, value => chars[value % chars.length]).join("");
+
+      $("#passwordResult").innerHTML = `
+        <div class="result-box" id="generatedPassword">${escapeHTML(password)}</div>
+        <button class="secondary-button" id="copyPassword">Passwort kopieren</button>
+      `;
+
+      $("#copyPassword").addEventListener("click", () => copyText(password));
+    });
+  }
+
+  function openRandom() {
+    openModal("Zufallszahl", `
+      <label for="randomMin">Minimum</label>
+      <input id="randomMin" type="number" value="1">
+      <label for="randomMax">Maximum</label>
+      <input id="randomMax" type="number" value="100">
+      <button class="primary-button" id="generateRandom">Zahl ziehen</button>
+      <div id="randomResult"></div>
+    `);
+
+    $("#generateRandom").addEventListener("click", () => {
+      const min = Math.ceil(Number($("#randomMin").value));
+      const max = Math.floor(Number($("#randomMax").value));
+
+      if (!Number.isFinite(min) || !Number.isFinite(max) || max < min || max - min > 1000000000) {
+        toast("Bitte einen gültigen Zahlenbereich eingeben.", "error");
+        return;
+      }
+
+      const result = Math.floor(Math.random() * (max - min + 1)) + min;
+      $("#randomResult").innerHTML = `<div class="result-box" style="font-size:30px;text-align:center">${result}</div>`;
+    });
+  }
+
+  function openDice() {
+    openModal("Würfel", `
+      <div style="text-align:center">
+        <div id="diceResult" style="font-size:90px;padding:25px">⚄</div>
+        <button class="primary-button" id="rollDice">Würfeln</button>
+      </div>
+    `);
+
+    $("#rollDice").addEventListener("click", () => {
+      const faces = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+      const result = Math.floor(Math.random() * 6);
+      setText("#diceResult", faces[result]);
+      toast(`Du hast eine ${result + 1} gewürfelt.`);
+    });
+  }
+
+  function openDateCalculator() {
+    openModal("Tage-Rechner", `
+      <label for="dateStart">Startdatum</label>
+      <input id="dateStart" type="date">
+      <label for="dateEnd">Enddatum</label>
+      <input id="dateEnd" type="date">
+      <button class="primary-button" id="calculateDays">Tage berechnen</button>
+      <div id="dateResult"></div>
+    `);
+
+    $("#calculateDays").addEventListener("click", () => {
+      const start = $("#dateStart").value;
+      const end = $("#dateEnd").value;
+
+      if (!start || !end) {
+        toast("Bitte beide Daten auswählen.", "error");
+        return;
+      }
+
+      const first = new Date(`${start}T12:00:00`);
+      const second = new Date(`${end}T12:00:00`);
+      const days = Math.round(Math.abs(second - first) / 86400000);
+
+      $("#dateResult").innerHTML = `<div class="result-box">${days} Tage Unterschied.</div>`;
+    });
+  }
+
+  function openCountdown() {
+    openModal("Countdown", `
+      <label for="countdownDate">Zieldatum</label>
+      <input id="countdownDate" type="datetime-local">
+      <button class="primary-button" id="calculateCountdown">Countdown berechnen</button>
+      <div id="countdownResult"></div>
+    `);
+
+    $("#calculateCountdown").addEventListener("click", () => {
+      const value = $("#countdownDate").value;
+      if (!value) {
+        toast("Bitte ein Datum auswählen.", "error");
+        return;
+      }
+
+      const target = new Date(value).getTime();
+      const diff = target - Date.now();
+
+      if (!Number.isFinite(target)) {
+        toast("Ungültiges Datum.", "error");
+        return;
+      }
+
+      if (diff < 0) {
+        $("#countdownResult").innerHTML = '<div class="result-box">Dieses Datum liegt bereits in der Vergangenheit.</div>';
+        return;
+      }
+
+      const days = Math.floor(diff / 86400000);
+      const hours = Math.floor(diff % 86400000 / 3600000);
+      const minutes = Math.floor(diff % 3600000 / 60000);
+
+      $("#countdownResult").innerHTML = `<div class="result-box">${days} Tage, ${hours} Stunden und ${minutes} Minuten.</div>`;
+    });
+  }
+
+  /* =======================================================
+     TOOL ROUTER
+     ======================================================= */
+
+  function openTool(id) {
+    const handlers = {
+      flashcards: openFlashcards,
+      quiz: openQuiz,
+      planner: openPlanner,
+      grade: openGradeCalculator,
+      timer: openTimer,
+      text: () => openTextTool("text"),
+      simplify: () => openTextTool("simplify"),
+      worksheet: openWorksheet,
+      teacherquiz: openTeacherQuiz,
+      lesson: openLessonPlanner,
+      calculator: openCalculator,
+      percentage: openPercentage,
+      average: openAverage,
+      wordcount: openWordCount,
+      case: openCaseConverter,
+      password: openPassword,
+      random: openRandom,
+      dice: openDice,
+      date: openDateCalculator,
+      countdown: openCountdown
+    };
+
+    const handler = handlers[id];
+
+    if (!handler) {
+      toast("Dieses Werkzeug ist noch nicht verfügbar.", "error");
+      return;
     }
-  );
-}
 
-function downloadText(filename, content) {
-  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-
-  link.href = url;
-  link.download = filename.replace(/[\\/:*?"<>|]/g, "_");
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-/* =========================================================
-   FEATURE BUTTON ROUTING
-   ========================================================= */
-
-const featureActions = {
-  flashcards: openFlashcards,
-  quiz: openQuiz,
-  planner: openPlanner,
-  worksheet: openWorksheet,
-  "teacher-quiz": openTeacherQuiz,
-  "lesson-plan": openLessonPlan,
-  simplify: openSimplify,
-  "text-editor": openTextEditor,
-  "code-studio": openCodeStudio,
-  ideas: openIdeas
-};
-
-document.addEventListener("click", event => {
-  const button = event.target.closest("[data-feature]");
-  if (!button) return;
-
-  const action = featureActions[button.dataset.feature];
-
-  if (action) action();
-  else showToast("Diese Funktion ist noch nicht verfügbar.");
-});
-
-/* =========================================================
-   AI ASSISTANT — BACKEND PLACEHOLDER
-   ========================================================= */
-
-const chatMessages = $("#chatMessages");
-const chatForm = $("#chatForm");
-const chatInput = $("#chatInput");
-
-function addChatMessage(text, type = "assistant") {
-  if (!chatMessages) return;
-
-  const message = document.createElement("div");
-  message.className = `chat-message ${type}`;
-  message.textContent = text;
-  chatMessages.appendChild(message);
-  chatMessages.scrollTop = chatMessages.scrollHeight;
-}
-
-function sendChatMessage(text) {
-  const value = text.trim();
-  if (!value) return;
-
-  addChatMessage(value, "user");
-
-  addChatMessage(
-    "Der KI-Assistent ist vorbereitet, aber noch nicht mit einem KI-Backend verbunden. Damit echte Antworten möglich sind, müssen wir einen sicheren Server und einen KI-Anbieter anschließen. API-Schlüssel dürfen nicht im öffentlichen Website-Code stehen.",
-    "assistant"
-  );
-}
-
-chatForm?.addEventListener("submit", event => {
-  event.preventDefault();
-
-  if (!chatInput) return;
-
-  sendChatMessage(chatInput.value);
-  chatInput.value = "";
-});
-
-document.addEventListener("click", event => {
-  const prompt = event.target.closest("[data-prompt]");
-  if (!prompt) return;
-
-  const value = prompt.dataset.prompt || prompt.textContent.trim();
-
-  if (chatInput) {
-    chatInput.value = value;
-    chatInput.focus();
+    handler();
   }
 
-  navigateTo("ai");
-});
+  /* =======================================================
+     AI CONNECTION
+     ======================================================= */
 
-/* =========================================================
-   THEME SWITCH
-   ========================================================= */
-
-const themeToggle = $("#themeToggle");
-
-function setTheme(theme) {
-  document.body.classList.toggle("light", theme === "light");
-
-  if (themeToggle) {
-    themeToggle.textContent = theme === "light" ? "☾" : "☼";
-    themeToggle.title = theme === "light" ? "Dunkles Design" : "Helles Design";
-    themeToggle.setAttribute("aria-label", themeToggle.title);
-  }
-
-  try {
-    localStorage.setItem(STORAGE.theme, theme);
-  } catch {}
-}
-
-let savedTheme = "dark";
-
-try {
-  savedTheme = localStorage.getItem(STORAGE.theme) || "dark";
-} catch {}
-
-setTheme(savedTheme);
-
-themeToggle?.addEventListener("click", () => {
-  const next = document.body.classList.contains("light") ? "dark" : "light";
-  setTheme(next);
-});
-
-/* =========================================================
-   MOBILE MENU
-   ========================================================= */
-
-const menuToggle = $("#menuToggle");
-const sidebar = $(".sidebar");
-
-menuToggle?.addEventListener("click", () => {
-  const isOpen = sidebar?.classList.toggle("mobile-open");
-  menuToggle.setAttribute("aria-expanded", String(Boolean(isOpen)));
-});
-
-/* =========================================================
-   GLOBAL KEYBOARD SHORTCUTS
-   ========================================================= */
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    if (modal?.classList.contains("active")) closeToolModal();
-    if (featureModal?.classList.contains("active")) closeFeature();
-  }
-
-  const target = event.target;
-  const typing =
-    target instanceof HTMLInputElement ||
-    target instanceof HTMLTextAreaElement ||
-    target instanceof HTMLSelectElement;
-
-  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+  async function sendChatMessage(event) {
     event.preventDefault();
-    navigateTo("tools");
-    searchInput?.focus();
+
+    const input = $("#chatInput");
+    const messages = $("#chatMessages");
+    const message = input?.value.trim();
+
+    if (!message || !messages) return;
+
+    appendChatMessage("user", message);
+    input.value = "";
+
+    appendChatMessage("assistant", "Die KI-Verbindung ist noch nicht eingerichtet. Für echte KI-Antworten muss zuerst ein sicherer Server-Endpunkt verbunden werden.");
+
+    setText("#aiStatus", "Backend noch nicht verbunden");
   }
 
-  if (event.key === "/" && !typing) {
-    event.preventDefault();
-    navigateTo("tools");
-    searchInput?.focus();
+  function appendChatMessage(role, text) {
+    const messages = $("#chatMessages");
+    if (!messages) return;
+
+    const article = document.createElement("div");
+    article.className = "assistant-message";
+
+    const avatar = document.createElement("span");
+    avatar.className = "message-avatar";
+    avatar.textContent = role === "user" ? "L" : "✦";
+
+    const body = document.createElement("div");
+    const strong = document.createElement("strong");
+    strong.textContent = role === "user" ? "Du" : "Lernwerk Assistent";
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = text;
+
+    body.append(strong, paragraph);
+    article.append(avatar, body);
+    messages.appendChild(article);
+
+    messages.scrollTop = messages.scrollHeight;
   }
-});
 
-/* =========================================================
-   FOOTER YEAR
-   ========================================================= */
+  function bindChat() {
+    $("#chatForm")?.addEventListener("submit", sendChatMessage);
+  }
 
-const currentYear = $("#currentYear");
+  /* =======================================================
+     INITIALIZATION
+     ======================================================= */
 
-if (currentYear) {
-  currentYear.textContent = new Date().getFullYear();
-}
+  function init() {
+    bindNavigation();
+    initTheme();
+    initDashboard();
+    bindToolSearch();
+    bindChat();
+    renderTools();
+    updateProgress();
 
-/* =========================================================
-   QUICK TOOL BUTTONS
-   ========================================================= */
+    window.addEventListener("beforeunload", stopTimer);
 
-document.addEventListener("click", event => {
-  const button = event.target.closest("[data-tool]");
-  if (!button) return;
+    console.info("Lernwerk erfolgreich initialisiert.");
+  }
 
-  openTool(button.dataset.tool);
-});
+  return {
+    init,
+    navigate,
+    openTool,
+    saveData
+  };
+})();
 
-/* =========================================================
-   INITIALIZATION
-   ========================================================= */
-
-renderTools();
-renderFavorites();
-
-console.log("ToolForge erfolgreich gestartet.");
-console.log(`${tools.length} Tools geladen.`);
+document.addEventListener("DOMContentLoaded", Lernwerk.init);
