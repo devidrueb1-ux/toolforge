@@ -1,267 +1,229 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101116">
-  <meta name="description" content="Lernwerk – Die Plattform für cleveres Lernen und besseren Unterricht.">
-  <title>Lernwerk – Lernen. Verstehen. Weiterkommen.</title>
+  <meta name="theme-color" content="#111019">
+  <meta name="description" content="Lernwerk – Dein digitaler Arbeitsplatz zum Lernen, Planen und Unterrichten.">
+  <title>Lernwerk – Dein Workspace</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <div class="app-shell">
-
     <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" data-page="dashboard">
+      <a class="brand" href="#" data-page-link="dashboard">
         <span class="brand-mark">L</span>
-        <span>Lernwerk<span class="brand-dot">.</span></span>
+        <span class="brand-copy">
+          <strong>lernwerk<span>.</span></strong>
+          <small>YOUR LEARNING SPACE</small>
+        </span>
       </a>
 
-      <div class="workspace-label">ARBEITSBEREICH</div>
-      <nav class="main-nav">
-        <button class="nav-link active" data-page="dashboard"><span>⌂</span> Übersicht</button>
-        <button class="nav-link" data-page="learn"><span>▤</span> Lernstudio</button>
-        <button class="nav-link" data-page="teacher"><span>✳</span> Lehrerbereich</button>
-        <button class="nav-link" data-page="tools"><span>⌘</span> Werkzeuge</button>
-        <button class="nav-link" data-page="assistant"><span>✦</span> KI-Assistent</button>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="main-nav" aria-label="Hauptnavigation">
+        <button class="nav-link active" data-page-link="dashboard"><span>◫</span> Dashboard</button>
+        <button class="nav-link" data-page-link="ai"><span>✳</span> KI-Assistent <i class="nav-tag">BETA</i></button>
+        <button class="nav-link" data-page-link="learning"><span>▤</span> Lernstudio</button>
+        <button class="nav-link" data-page-link="teacher"><span>▧</span> Lehrer-Studio</button>
+        <button class="nav-link" data-page-link="creator"><span>✎</span> Creator Studio</button>
+        <button class="nav-link" data-page-link="tools"><span>⌘</span> Alle Tools</button>
       </nav>
 
-      <div class="workspace-label second-label">PERSÖNLICH</div>
+      <div class="workspace-label secondary-label">PERSÖNLICH</div>
       <nav class="main-nav">
-        <button class="nav-link" data-page="library"><span>▧</span> Meine Sammlung</button>
-        <button class="nav-link" data-page="progress"><span>◷</span> Lernfortschritt</button>
+        <button class="nav-link" data-page-link="projects"><span>▣</span> Meine Projekte</button>
+        <button class="nav-link" data-page-link="favorites"><span>☆</span> Favoriten</button>
       </nav>
 
       <div class="sidebar-bottom">
-        <div class="sidebar-promo">
-          <div class="promo-icon">✦</div>
-          <strong>Wissen wächst mit dir.</strong>
-          <p>Plane deine nächste Lerneinheit und bleib am Ball.</p>
-          <button data-page="learn">Jetzt lernen <span>→</span></button>
+        <div class="sidebar-tip">
+          <span class="tip-icon">✦</span>
+          <strong>Dein nächster Schritt</strong>
+          <p>Kleine Lerneinheiten bringen dich jeden Tag weiter.</p>
+          <button data-page-link="learning">Jetzt lernen <span>→</span></button>
         </div>
-        <div class="sidebar-user">
+        <div class="profile">
           <div class="avatar">L</div>
-          <div><strong>Mein Lernwerk</strong><small>Lokales Profil</small></div>
-          <span class="user-menu">···</span>
+          <div class="profile-copy"><strong>Mein Lernbereich</strong><small>Lokales Profil</small></div>
+          <button class="icon-button" id="themeToggle" aria-label="Darstellung wechseln">◐</button>
         </div>
       </div>
     </aside>
 
     <main class="main-area">
       <header class="topbar">
-        <button class="mobile-menu" id="menuToggle" aria-label="Menü öffnen">☰</button>
-        <div class="breadcrumb"><span>Lernwerk</span><b>/</b><strong id="pageBreadcrumb">Übersicht</strong></div>
+        <button class="icon-button menu-toggle" id="menuToggle" aria-label="Menü öffnen">☰</button>
+        <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="breadcrumbCurrent">Dashboard</strong></div>
         <div class="topbar-actions">
-          <span class="today-label" id="todayLabel"></span>
-          <button class="icon-button" id="themeToggle" aria-label="Farbschema wechseln">◐</button>
-          <div class="top-avatar">L</div>
+          <span class="status-indicator"><i></i> Dein Workspace</span>
+          <button class="top-action" data-page-link="tools">⌘ <span>Tools</span></button>
         </div>
       </header>
 
       <div class="page-container">
-
         <!-- DASHBOARD -->
-        <section class="page active" id="page-dashboard" data-page-content="dashboard">
+        <section class="page active" data-page-content="dashboard">
           <div class="welcome-row">
             <div>
-              <div class="eyebrow"><span class="live-dot"></span> DEIN PERSÖNLICHER LERNBEREICH</div>
-              <h1>Schön, dass du da bist<span class="accent">.</span></h1>
-              <p class="page-subtitle">Was möchtest du heute erreichen?</p>
+              <div class="eyebrow"><span class="eyebrow-dot"></span> DEIN DIGITALER ARBEITSPLATZ</div>
+              <h1>Mach heute etwas<br><span>Großartiges.</span></h1>
+              <p class="page-intro">Lernen, organisieren und kreativ werden – alles an einem Ort.</p>
             </div>
-            <button class="primary-button" data-page="learn">＋ Lerneinheit starten</button>
+            <div class="date-card"><span>HEUTE</span><strong id="todayDate">Dein Tag</strong><small>Ein guter Tag, um anzufangen.</small></div>
           </div>
 
           <div class="hero-panel">
             <div class="hero-content">
-              <span class="hero-tag">DEIN NÄCHSTER SCHRITT</span>
-              <h2>Jeden Tag ein bisschen<br><span>schlauer werden.</span></h2>
-              <p>Organisiere deinen Lernalltag, teste dein Wissen und behalte deine Ziele im Blick.</p>
-              <button class="hero-button" data-page="learn">Zum Lernstudio <span>→</span></button>
+              <span class="hero-kicker">DEIN LERNBEREICH</span>
+              <h2>Wissen aufbauen.<br><em>Ideen verwirklichen.</em></h2>
+              <p>Deine Werkzeuge für Schule, Unterricht und kreative Projekte.</p>
+              <button class="primary-button" data-page-link="learning">Zum Lernstudio <span>→</span></button>
             </div>
             <div class="hero-art" aria-hidden="true">
               <div class="orbit orbit-one"></div>
               <div class="orbit orbit-two"></div>
-              <div class="hero-spark spark-one">✦</div>
-              <div class="hero-spark spark-two">✧</div>
-              <div class="hero-book">✎</div>
-              <div class="floating-note note-one">+ Wissen</div>
-              <div class="floating-note note-two">✓ Fortschritt</div>
+              <div class="orbit-center">L<span>✦</span></div>
+              <div class="orbit-chip chip-one">✎</div>
+              <div class="orbit-chip chip-two">✳</div>
+              <div class="orbit-chip chip-three">▤</div>
             </div>
+            <div class="hero-decoration">LERNWERK / 01</div>
           </div>
 
           <div class="section-heading">
-            <div><h2>Dein Arbeitsbereich</h2><p>Alles Wichtige an einem Ort.</p></div>
+            <div><span class="section-kicker">ÜBERSICHT</span><h2>Dein Workspace</h2></div>
+            <span class="muted-text">Alles im Blick.</span>
           </div>
 
-          <div class="module-grid">
-            <button class="module-card module-purple" data-page="learn">
-              <span class="module-icon">▤</span><span class="module-arrow">↗</span>
-              <strong>Lernstudio</strong>
-              <p>Lernkarten, Quizze und Lernpläne erstellen.</p>
-              <span class="module-footer">Lernen starten →</span>
+          <div class="overview-grid">
+            <button class="overview-card card-purple" data-page-link="learning">
+              <span class="overview-icon">▤</span><span class="card-arrow">↗</span>
+              <strong>Lernstudio</strong><p>Lernkarten, Quiz und Lernplaner.</p><small>ENTDECKEN →</small>
             </button>
-            <button class="module-card module-green" data-page="teacher">
-              <span class="module-icon">✳</span><span class="module-arrow">↗</span>
-              <strong>Lehrerbereich</strong>
-              <p>Unterricht vorbereiten und Materialien gestalten.</p>
-              <span class="module-footer">Material erstellen →</span>
+            <button class="overview-card card-mint" data-page-link="teacher">
+              <span class="overview-icon">▧</span><span class="card-arrow">↗</span>
+              <strong>Lehrer-Studio</strong><p>Arbeitsblätter und Unterricht planen.</p><small>ENTDECKEN →</small>
             </button>
-            <button class="module-card module-orange" data-page="tools">
-              <span class="module-icon">⌘</span><span class="module-arrow">↗</span>
-              <strong>Werkzeuge</strong>
-              <p>Praktische Helfer für Schule und Alltag.</p>
-              <span class="module-footer">Werkzeuge entdecken →</span>
+            <button class="overview-card card-peach" data-page-link="creator">
+              <span class="overview-icon">✎</span><span class="card-arrow">↗</span>
+              <strong>Creator Studio</strong><p>Texte, Ideen und Code bearbeiten.</p><small>ENTDECKEN →</small>
             </button>
-            <button class="module-card module-blue" data-page="assistant">
-              <span class="module-icon">✦</span><span class="module-arrow">↗</span>
-              <strong>KI-Assistent</strong>
-              <p>Fragen stellen und Inhalte verständlich machen.</p>
-              <span class="module-footer">Assistent öffnen →</span>
+            <button class="overview-card card-blue" data-page-link="ai">
+              <span class="overview-icon">✳</span><span class="card-arrow">↗</span>
+              <strong>KI-Assistent</strong><p>Eine zentrale Anlaufstelle für Fragen.</p><small>ENTDECKEN →</small>
             </button>
           </div>
 
-          <div class="dashboard-columns">
+          <div class="section-heading lower-heading">
+            <div><span class="section-kicker">SCHNELLSTART</span><h2>Direkt loslegen</h2></div>
+            <button class="text-button" data-page-link="tools">Alle Tools ansehen →</button>
+          </div>
+          <div class="quick-grid">
+            <button class="quick-card" data-feature="flashcards"><span>▤</span><strong>Lernkarten</strong><small>Wissen wiederholen</small><b>→</b></button>
+            <button class="quick-card" data-feature="quiz"><span>✳</span><strong>Quiz erstellen</strong><small>Wissen testen</small><b>→</b></button>
+            <button class="quick-card" data-feature="grade"><span>◷</span><strong>Notenrechner</strong><small>Noten berechnen</small><b>→</b></button>
+            <button class="quick-card" data-feature="timer"><span>◴</span><strong>Lerntimer</strong><small>Fokus finden</small><b>→</b></button>
+          </div>
+
+          <div class="dashboard-bottom">
             <div class="content-panel">
-              <div class="section-heading compact">
-                <div><h2>Schnellzugriff</h2><p>Direkt loslegen.</p></div>
-                <button class="text-button" data-page="tools">Alle Werkzeuge →</button>
-              </div>
-              <div class="quick-list">
-                <button class="quick-item" data-tool="flashcards"><span class="quick-icon purple">▤</span><span><strong>Lernkarten</strong><small>Wissen wiederholen</small></span><b>→</b></button>
-                <button class="quick-item" data-tool="quiz"><span class="quick-icon green">?</span><span><strong>Quiz erstellen</strong><small>Wissen testen</small></span><b>→</b></button>
-                <button class="quick-item" data-tool="grade"><span class="quick-icon orange">%</span><span><strong>Notenrechner</strong><small>Noten berechnen</small></span><b>→</b></button>
-                <button class="quick-item" data-tool="timer"><span class="quick-icon blue">◷</span><span><strong>Lerntimer</strong><small>Konzentriert arbeiten</small></span><b>→</b></button>
-              </div>
+              <div class="panel-heading"><div><span class="section-kicker">DEIN FORTSCHRITT</span><h3>Deine Lernziele</h3></div><span class="panel-symbol">◎</span></div>
+              <p class="muted-text">Lege Aufgaben an und behalte deinen Fortschritt im Blick.</p>
+              <div class="task-entry"><input id="dashboardTaskInput" type="text" placeholder="Neues Lernziel hinzufügen …"><button id="addDashboardTask">Hinzufügen</button></div>
+              <div id="dashboardTaskList" class="task-list"><p class="empty-note">Noch keine Lernziele. Erstelle dein erstes Ziel.</p></div>
             </div>
-
             <div class="content-panel focus-panel">
-              <div class="section-heading compact">
-                <div><h2>Dein Fokus</h2><p>Ein guter Anfang zählt.</p></div>
-                <span class="focus-star">✦</span>
-              </div>
-              <div class="focus-illustration">◎</div>
-              <h3>Mach heute etwas daraus.</h3>
-              <p>Wähle ein Thema, erstelle eine kleine Lerneinheit und arbeite Schritt für Schritt.</p>
-              <button class="secondary-button full-button" data-page="learn">Lernstudio öffnen</button>
+              <span class="section-kicker">FOCUS MODE</span>
+              <div class="focus-graphic">◷</div>
+              <h3>Eine Sache nach der anderen.</h3>
+              <p>Starte eine konzentrierte Lerneinheit mit deinem Timer.</p>
+              <button class="secondary-button" data-feature="timer">Timer starten →</button>
             </div>
+          </div>
+        </section>
+
+        <!-- KI -->
+        <section class="page" data-page-content="ai">
+          <div class="page-heading-block"><div class="eyebrow">✳ DEIN DIGITALER HELFER</div><h1>KI-<span>Assistent.</span></h1><p class="page-intro">Stelle Fragen, lass dir Themen erklären und entwickle Ideen.</p></div>
+          <div class="ai-layout">
+            <div class="ai-chat-panel">
+              <div class="chat-header"><div class="ai-avatar">✳</div><div><strong>Lernwerk Assistent</strong><small><i></i> Oberfläche bereit · KI-Verbindung ausstehend</small></div><span class="beta-label">BETA</span></div>
+              <div class="chat-messages" id="chatMessages"><div class="assistant-message"><span class="message-avatar">✳</span><div><strong>Lernwerk</strong><p>Hallo! Hier kannst du später mit einem echten KI-Assistenten lernen und arbeiten. Die KI-Verbindung ist noch nicht eingerichtet.</p></div></div></div>
+              <form class="chat-form" id="chatForm"><input id="chatInput" type="text" placeholder="Schreibe deine Frage …" autocomplete="off"><button type="submit" aria-label="Nachricht senden">↑</button></form>
+              <p class="chat-disclaimer">Die echte KI-Funktion benötigt noch eine sichere Serververbindung.</p>
+            </div>
+            <aside class="ai-side-panel"><span class="section-kicker">IDEEN ZUM STARTEN</span><h3>Was möchtest du tun?</h3><button class="prompt-button" data-prompt="Erkläre mir ein schwieriges Schulthema einfach.">Ein Thema einfach erklärt <span>↗</span></button><button class="prompt-button" data-prompt="Hilf mir, einen Lernplan zu erstellen.">Einen Lernplan erstellen <span>↗</span></button><button class="prompt-button" data-prompt="Gib mir Ideen für ein Schulprojekt.">Ideen für ein Projekt <span>↗</span></button><div class="connection-note"><span>◎</span><strong>Verbindung ausstehend</strong><p>Die KI wird später über einen geschützten Server verbunden. Dein API-Schlüssel bleibt dabei geheim.</p></div></aside>
           </div>
         </section>
 
         <!-- LERNSTUDIO -->
-        <section class="page" id="page-learn" data-page-content="learn">
-          <div class="page-intro">
-            <div class="eyebrow">DEIN WISSEN. DEIN TEMPO.</div>
-            <h1>Lernstudio<span class="accent">.</span></h1>
-            <p>Mach aus Lernstoff echtes Wissen. Erstelle Übungen und lerne strukturiert.</p>
-          </div>
+        <section class="page" data-page-content="learning">
+          <div class="page-heading-block"><div class="eyebrow">▤ LERNEN & WACHSEN</div><h1>Dein <span>Lernstudio.</span></h1><p class="page-intro">Lernen wird einfacher, wenn du die richtigen Werkzeuge hast.</p></div>
           <div class="feature-grid">
-            <button class="feature-card" data-tool="flashcards"><span class="feature-icon purple">▤</span><h3>Lernkarten</h3><p>Frage und Antwort erstellen und spielerisch wiederholen.</p><span>Öffnen →</span></button>
-            <button class="feature-card" data-tool="quiz"><span class="feature-icon green">?</span><h3>Quiz-Studio</h3><p>Teste dein Wissen mit eigenen Fragen und Antworten.</p><span>Öffnen →</span></button>
-            <button class="feature-card" data-tool="planner"><span class="feature-icon orange">▦</span><h3>Lernplaner</h3><p>Teile große Lernziele in kleine Aufgaben auf.</p><span>Öffnen →</span></button>
-            <button class="feature-card" data-tool="grade"><span class="feature-icon blue">%</span><h3>Notenrechner</h3><p>Berechne Durchschnitt und gewichtete Noten.</p><span>Öffnen →</span></button>
-            <button class="feature-card" data-tool="timer"><span class="feature-icon pink">◷</span><h3>Fokus-Timer</h3><p>Arbeite konzentriert mit festen Lernphasen.</p><span>Öffnen →</span></button>
-            <button class="feature-card" data-tool="text"><span class="feature-icon yellow">Aa</span><h3>Text verstehen</h3><p>Strukturiere Texte und fasse Inhalte zusammen.</p><span>Öffnen →</span></button>
+            <article class="feature-card feature-lilac"><span class="feature-icon">▤</span><span class="feature-label">WISSEN SPEICHERN</span><h3>Lernkarten</h3><p>Erstelle eigene Karteikarten und wiederhole wichtige Inhalte.</p><button data-feature="flashcards">Lernkarten öffnen →</button></article>
+            <article class="feature-card feature-green"><span class="feature-icon">✳</span><span class="feature-label">WISSEN TESTEN</span><h3>Quiz-Studio</h3><p>Teste dein Wissen mit selbst erstellten Fragen.</p><button data-feature="quiz">Quiz starten →</button></article>
+            <article class="feature-card feature-orange"><span class="feature-icon">▦</span><span class="feature-label">BESSER ORGANISIEREN</span><h3>Lernplaner</h3><p>Verwalte Aufgaben und plane deine nächsten Lerneinheiten.</p><button data-feature="planner">Planer öffnen →</button></article>
+            <article class="feature-card feature-blue"><span class="feature-icon">◷</span><span class="feature-label">KONZENTRIERT BLEIBEN</span><h3>Fokus-Timer</h3><p>Arbeite in konzentrierten Zeitblöcken mit Pausen.</p><button data-feature="timer">Timer starten →</button></article>
+            <article class="feature-card feature-pink"><span class="feature-icon">％</span><span class="feature-label">NOTEN IM BLICK</span><h3>Notenrechner</h3><p>Berechne deinen Notendurchschnitt mit Gewichtungen.</p><button data-feature="grade">Noten berechnen →</button></article>
+            <article class="feature-card feature-sand"><span class="feature-icon">∑</span><span class="feature-label">MATHE LEICHTER</span><h3>Mathe-Rechner</h3><p>Berechne Grundrechenarten und Prozentwerte.</p><button data-feature="calculator">Rechner öffnen →</button></article>
           </div>
         </section>
 
-        <!-- LEHRERBEREICH -->
-        <section class="page" id="page-teacher" data-page-content="teacher">
-          <div class="page-intro">
-            <div class="eyebrow">WENIGER VORBEREITUNG. MEHR UNTERRICHT.</div>
-            <h1>Lehrerbereich<span class="accent">.</span></h1>
-            <p>Praktische Werkzeuge für die Vorbereitung und Gestaltung deines Unterrichts.</p>
-          </div>
-          <div class="teacher-banner">
-            <div><span class="hero-tag">FÜR DEN UNTERRICHT</span><h2>Gute Materialien.<br><span>Einfach erstellt.</span></h2><p>Erstelle strukturierte Unterrichtsmaterialien und passe sie an deine Klasse an.</p></div>
-            <div class="teacher-banner-icon">✳</div>
-          </div>
+        <!-- LEHRER -->
+        <section class="page" data-page-content="teacher">
+          <div class="page-heading-block"><div class="eyebrow">▧ UNTERRICHT & VORBEREITUNG</div><h1>Lehrer-<span>Studio.</span></h1><p class="page-intro">Werkzeuge für die Vorbereitung, Gestaltung und Organisation von Unterricht.</p></div>
+          <div class="teacher-banner"><div><span class="section-kicker">TEACHER WORKSPACE</span><h2>Weniger Vorbereitungsaufwand.<br><em>Mehr Raum fürs Lernen.</em></h2><p>Erstelle Vorlagen und Materialien, die du anschließend bearbeiten und ausdrucken kannst.</p></div><div class="teacher-banner-icon">▧</div></div>
           <div class="feature-grid">
-            <button class="feature-card" data-tool="worksheet"><span class="feature-icon green">▧</span><h3>Arbeitsblatt-Generator</h3><p>Aufgaben und Übungsblätter vorbereiten.</p><span>Erstellen →</span></button>
-            <button class="feature-card" data-tool="teacherquiz"><span class="feature-icon purple">?</span><h3>Test-Generator</h3><p>Fragen und kleine Wissensüberprüfungen planen.</p><span>Erstellen →</span></button>
-            <button class="feature-card" data-tool="lesson"><span class="feature-icon orange">▦</span><h3>Stundenplaner</h3><p>Unterrichtsstunden übersichtlich strukturieren.</p><span>Planen →</span></button>
-            <button class="feature-card" data-tool="simplify"><span class="feature-icon blue">Aa</span><h3>Text vereinfachen</h3><p>Texte in verständlichere Sprache übertragen.</p><span>Öffnen →</span></button>
-          </div>
-          <div class="notice"><strong>Hinweis:</strong> Erstellte Materialien sollten vor dem Einsatz fachlich geprüft und an die jeweilige Lerngruppe angepasst werden.</div>
-        </section>
-
-        <!-- WERKZEUGE -->
-        <section class="page" id="page-tools" data-page-content="tools">
-          <div class="page-intro">
-            <div class="eyebrow">KLEINE HELFER. GROSSE WIRKUNG.</div>
-            <h1>Werkzeuge<span class="accent">.</span></h1>
-            <p>Praktische Funktionen für Schule, Organisation und Alltag.</p>
-          </div>
-          <div class="tool-toolbar">
-            <div class="search-box"><span>⌕</span><input id="toolSearch" type="search" placeholder="Werkzeug suchen …"></div>
-            <select id="toolCategory" aria-label="Kategorie auswählen">
-              <option value="all">Alle Kategorien</option>
-              <option value="learning">Lernen</option>
-              <option value="math">Mathematik</option>
-              <option value="writing">Texte</option>
-              <option value="time">Zeit & Planung</option>
-              <option value="other">Sonstiges</option>
-            </select>
-          </div>
-          <div class="tool-grid" id="toolsGrid"></div>
-          <div class="empty-state" id="toolsEmpty" hidden><span>⌕</span><h3>Nichts gefunden</h3><p>Versuche einen anderen Suchbegriff.</p></div>
-        </section>
-
-        <!-- KI -->
-        <section class="page" id="page-assistant" data-page-content="assistant">
-          <div class="page-intro">
-            <div class="eyebrow">DEIN DIGITALER LERNPARTNER</div>
-            <h1>KI-Assistent<span class="accent">.</span></h1>
-            <p>Stelle Fragen, lass dir Themen erklären und entwickle Lernideen.</p>
-          </div>
-          <div class="assistant-layout">
-            <div class="assistant-main">
-              <div class="assistant-heading"><span class="assistant-avatar">✦</span><div><strong>Lernwerk Assistent</strong><small id="aiStatus">Verbindung noch nicht eingerichtet</small></div></div>
-              <div class="chat-messages" id="chatMessages">
-                <div class="assistant-message"><span class="message-avatar">✦</span><div><strong>Hallo! Was möchtest du lernen?</strong><p>Hier entsteht dein persönlicher Lernassistent. Sobald der sichere KI-Server verbunden ist, kannst du hier Fragen stellen und Erklärungen erhalten.</p></div></div>
-              </div>
-              <form class="chat-form" id="chatForm"><textarea id="chatInput" rows="2" placeholder="Schreibe deine Frage …" aria-label="Deine Frage"></textarea><button type="submit" aria-label="Nachricht senden">↑</button></form>
-              <small class="chat-disclaimer">KI-Antworten können Fehler enthalten. Prüfe wichtige Informationen.</small>
-            </div>
-            <aside class="assistant-side"><h3>Wobei kann ich helfen?</h3><button data-prompt="Erkläre mir ein schwieriges Thema ganz einfach.">Ein Thema einfach erklären →</button><button data-prompt="Erstelle einen Lernplan für meine nächste Prüfung.">Lernplan erstellen →</button><button data-prompt="Stelle mir fünf Fragen zu einem Thema.">Mich abfragen →</button><button data-prompt="Fasse diesen Lernstoff übersichtlich zusammen.">Lernstoff zusammenfassen →</button></aside>
+            <article class="feature-card feature-green"><span class="feature-icon">▤</span><span class="feature-label">UNTERRICHTSMATERIAL</span><h3>Arbeitsblatt-Generator</h3><p>Erstelle ein Arbeitsblatt mit Aufgaben und Lösungsteil.</p><button data-feature="worksheet">Arbeitsblatt erstellen →</button></article>
+            <article class="feature-card feature-lilac"><span class="feature-icon">✳</span><span class="feature-label">LERNKONTROLLE</span><h3>Test-Generator</h3><p>Stelle eigene Fragen für einen kleinen Wissenstest zusammen.</p><button data-feature="teacherquiz">Test erstellen →</button></article>
+            <article class="feature-card feature-orange"><span class="feature-icon">▦</span><span class="feature-label">UNTERRICHT PLANEN</span><h3>Stundenplaner</h3><p>Strukturiere Lernziele, Phasen und Materialien einer Stunde.</p><button data-feature="lesson">Stunde planen →</button></article>
+            <article class="feature-card feature-blue"><span class="feature-icon">Aa</span><span class="feature-label">DIFFERENZIERUNG</span><h3>Text vereinfachen</h3><p>Bereite Texte sprachlich einfacher und übersichtlicher auf.</p><button data-feature="simplify">Text bearbeiten →</button></article>
           </div>
         </section>
 
-        <!-- SAMMLUNG -->
-        <section class="page" id="page-library" data-page-content="library">
-          <div class="page-intro"><div class="eyebrow">DEINE INHALTE</div><h1>Meine Sammlung<span class="accent">.</span></h1><p>Hier findest du deine lokal gespeicherten Lerninhalte und Materialien.</p></div>
-          <div id="libraryContent" class="library-grid"></div>
-          <div class="empty-state" id="libraryEmpty"><span>▧</span><h3>Hier ist noch Platz für deine Ideen.</h3><p>Erstelle Lernkarten oder Materialien, um deine Sammlung zu füllen.</p><button class="primary-button" data-page="learn">Zum Lernstudio</button></div>
-        </section>
-
-        <!-- FORTSCHRITT -->
-        <section class="page" id="page-progress" data-page-content="progress">
-          <div class="page-intro"><div class="eyebrow">SCHRITT FÜR SCHRITT</div><h1>Lernfortschritt<span class="accent">.</span></h1><p>Behalte deine erledigten Aufgaben und Lernaktivitäten im Blick.</p></div>
-          <div class="stats-grid">
-            <div class="stat-card"><span>Erledigte Aufgaben</span><strong id="statTasks">0</strong><small>Deine abgeschlossenen Lernaufgaben</small></div>
-            <div class="stat-card"><span>Erstellte Lernkarten</span><strong id="statCards">0</strong><small>In deiner lokalen Sammlung</small></div>
-            <div class="stat-card"><span>Absolvierte Quizze</span><strong id="statQuizzes">0</strong><small>Deine Wissenschecks</small></div>
+        <!-- CREATOR -->
+        <section class="page" data-page-content="creator">
+          <div class="page-heading-block"><div class="eyebrow">✎ IDEEN WERDEN PROJEKTE</div><h1>Creator <span>Studio.</span></h1><p class="page-intro">Ein Bereich für Texte, kreative Ideen und kleine digitale Projekte.</p></div>
+          <div class="feature-grid">
+            <article class="feature-card feature-orange"><span class="feature-icon">¶</span><span class="feature-label">SCHREIBEN</span><h3>Textwerkstatt</h3><p>Schreibe, überarbeite und formatiere deine Texte.</p><button data-feature="editor">Editor öffnen →</button></article>
+            <article class="feature-card feature-lilac"><span class="feature-icon">&lt;/&gt;</span><span class="feature-label">PROGRAMMIEREN</span><h3>Code Studio</h3><p>Schreibe und bearbeite kleine Code-Beispiele.</p><button data-feature="code">Code Studio öffnen →</button></article>
+            <article class="feature-card feature-green"><span class="feature-icon">✧</span><span class="feature-label">KREATIVITÄT</span><h3>Ideen-Sammlung</h3><p>Halte Einfälle fest und entwickle daraus neue Projekte.</p><button data-feature="ideas">Ideen sammeln →</button></article>
           </div>
-          <div class="content-panel progress-panel"><h2>Dein Lernweg</h2><p>Fortschritt entsteht durch regelmäßiges Üben. Starte eine Lerneinheit und sammle deine ersten Erfolge.</p><button class="primary-button" data-page="learn">Weiterlernen →</button></div>
         </section>
 
-        <footer class="footer"><span>© <span id="currentYear"></span> Lernwerk</span><span>Lernen. Verstehen. Weiterkommen.</span><span>Ein Ort für gute Ideen.</span></footer>
+        <!-- TOOLS -->
+        <section class="page" data-page-content="tools">
+          <div class="page-heading-block"><div class="eyebrow">⌘ DEINE WERKZEUGSAMMLUNG</div><h1>Alle <span>Tools.</span></h1><p class="page-intro">Finde das passende Werkzeug für deine nächste Aufgabe.</p></div>
+          <div class="tools-toolbar"><label class="search-box"><span>⌕</span><input id="toolSearch" type="search" placeholder="Tools durchsuchen …"></label><select id="sortTools" aria-label="Tools sortieren"><option value="default">Standard-Sortierung</option><option value="az">Name A–Z</option></select></div>
+          <div class="filter-row" id="toolFilters"><button class="filter-chip active" data-filter="all">Alle</button><button class="filter-chip" data-filter="learning">Lernen</button><button class="filter-chip" data-filter="teacher">Lehrer</button><button class="filter-chip" data-filter="creator">Creator</button><button class="filter-chip" data-filter="math">Mathe</button></div>
+          <div class="tools-count"><span id="visibleToolCount">0 Tools</span><button id="resetSearch" class="text-button">Filter zurücksetzen</button></div>
+          <div class="tools-grid" id="toolsGrid"></div>
+          <div class="empty-state" id="noResults" hidden><span>⌕</span><h3>Keine passenden Tools gefunden.</h3><p>Versuche einen anderen Suchbegriff.</p></div>
+        </section>
+
+        <!-- PROJECTS -->
+        <section class="page" data-page-content="projects">
+          <div class="page-heading-block"><div class="eyebrow">▣ DEINE ARBEITEN</div><h1>Meine <span>Projekte.</span></h1><p class="page-intro">Hier findest du deine lokal gespeicherten Materialien und Ideen.</p></div>
+          <div class="content-panel"><div class="panel-heading"><div><span class="section-kicker">GESPEICHERTE INHALTE</span><h3>Deine Sammlung</h3></div></div><div id="projectsGrid" class="saved-grid"><p class="empty-note">Hier erscheinen deine gespeicherten Inhalte.</p></div></div>
+        </section>
+
+        <!-- FAVORITES -->
+        <section class="page" data-page-content="favorites">
+          <div class="page-heading-block"><div class="eyebrow">☆ DEINE FAVORITEN</div><h1>Deine <span>Favoriten.</span></h1><p class="page-intro">Werkzeuge, die du besonders häufig verwendest.</p></div>
+          <div id="favoritesGrid" class="tools-grid"></div><div id="favoritesEmpty" class="empty-state"><span>☆</span><h3>Noch keine Favoriten.</h3><p>Markiere Tools mit einem Stern, um sie hier zu sammeln.</p><button class="secondary-button" data-page-link="tools">Tools entdecken →</button></div>
+        </section>
       </div>
+
+      <footer class="footer"><span>© <span id="currentYear"></span> Lernwerk</span><span>LERNE. PLANE. ERSCHAFFE.</span></footer>
     </main>
   </div>
 
-  <!-- FUNKTIONSFENSTER -->
-  <div class="modal-backdrop" id="toolModal" aria-hidden="true">
-    <div class="modal-window" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-top"><div><span class="eyebrow">LERNWERK WERKZEUG</span><h2 id="modalTitle">Werkzeug</h2></div><button class="modal-close" id="closeModal" aria-label="Schließen">×</button></div>
-      <div id="modalContent" class="modal-content"></div>
-    </div>
-  </div>
-
+  <div class="modal-backdrop" id="toolModal" aria-hidden="true"><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="toolModalTitle"><div class="modal-header"><div><span class="section-kicker">LERNWERK TOOL</span><h2 id="toolModalTitle">Tool</h2></div><button class="icon-button modal-close" data-close-modal aria-label="Schließen">×</button></div><div class="modal-body" id="toolModalBody"></div></div></div>
+  <div class="modal-backdrop" id="featureModal" aria-hidden="true"><div class="modal-card feature-modal-card" role="dialog" aria-modal="true" aria-labelledby="featureModalTitle"><div class="modal-header"><div><span class="section-kicker">DEIN WORKSPACE</span><h2 id="featureModalTitle">Werkzeug</h2></div><button class="icon-button modal-close" data-close-modal aria-label="Schließen">×</button></div><div class="modal-body" id="featureModalBody"></div></div></div>
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 </body>
 </html>
