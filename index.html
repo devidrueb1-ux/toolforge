@@ -3,332 +3,283 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TOOLFORGE – All Tools</title>
-<meta name="description" content="Kostenlose Online-Tools für Alltag, Text, Technik und Kreativität.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOOLFORGE – Kostenlose Online-Werkzeuge</title>
 <style>
-:root{
- --bg:#f5f3ed;--card:#fffefa;--text:#24251f;--muted:#77796f;
- --line:#e7e4da;--accent:#f16b42;--soft:#ffe7dd;
-}
-[data-theme="dark"]{
- --bg:#171a17;--card:#242923;--text:#f4f2e9;--muted:#a9ad9f;
- --line:#383e36;--accent:#ff8057;--soft:#493027;
+:root {
+  --bg:#090d18;--panel:#111827;--panel2:#172238;
+  --text:#f4f7ff;--muted:#91a0b9;--accent:#7c5cff;
+  --border:#26334b;--green:#32d49a;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Arial, sans-serif;transition:.2s}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-header{height:70px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-.nav{max-width:1150px;height:100%;margin:auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between}
-.logo{font-size:22px;font-weight:900;letter-spacing:-1px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{padding:22px 6%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0;background:#090d18ee;backdrop-filter:blur(15px);z-index:5}
+.logo{font-size:25px;font-weight:900;letter-spacing:1px}
 .logo span{color:var(--accent)}
-.logo i{display:inline-grid;place-items:center;width:34px;height:34px;background:var(--accent);color:white;border-radius:10px;font-style:normal;margin-right:8px}
-.nav button,.secondary{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px 13px}
-main{max-width:1150px;margin:auto;padding:55px 22px 70px}
-.tag{color:var(--accent);font-weight:bold;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
-h1{font-size:clamp(38px,6vw,67px);line-height:1.04;letter-spacing:-3px;margin:17px 0}
-h1 span{color:var(--accent)}
-.hero p{color:var(--muted);font-size:17px;max-width:600px;line-height:1.6}
-.search{width:100%;max-width:680px;margin-top:24px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);outline:none;font-size:15px}
-.search:focus{border-color:var(--accent)}
-.stats{display:flex;gap:22px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:17px}
-.stats b{color:var(--text)}
-.section{display:flex;justify-content:space-between;align-items:center;margin:45px 0 18px}
-.section h2{margin:0;font-size:23px}
-.layout{display:grid;grid-template-columns:205px 1fr;gap:25px}
-.sidebar h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
-.categories{display:grid;gap:5px}
-.cat{border:0;background:transparent;color:var(--muted);padding:12px;text-align:left;border-radius:10px}
-.cat:hover,.cat.active{background:var(--soft);color:var(--text);font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
-.tool{position:relative;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:17px;min-height:145px;transition:.2s}
-.tool:hover{transform:translateY(-3px);border-color:var(--accent)}
-.tool-icon{width:39px;height:39px;background:var(--soft);border-radius:12px;display:grid;place-items:center;font-size:20px;margin-bottom:12px}
-.tool strong{display:block;font-size:14px;margin-bottom:6px}
-.tool small{color:var(--muted);line-height:1.4}
-.star{position:absolute;right:12px;top:10px;border:0;background:none;color:var(--accent);font-size:20px}
-footer{border-top:1px solid var(--line);padding:25px;text-align:center;color:var(--muted);font-size:12px}
-.modal{display:none;position:fixed;inset:0;background:#0009;z-index:10;align-items:center;justify-content:center;padding:15px}
+.status{color:var(--green);font-size:12px}
+.hero{text-align:center;padding:65px 20px 35px}
+.hero h1{font-size:clamp(34px,6vw,65px);margin:0 0 15px}
+.hero h1 span{color:var(--accent)}
+.hero p{color:var(--muted);font-size:17px}
+.search{width:min(650px,92%);margin:28px auto 0;display:flex;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:7px}
+.search input{flex:1;background:none;border:0;color:white;padding:13px;font-size:16px;outline:none;min-width:0}
+.search button,.primary{background:var(--accent);border:0;color:white;padding:13px 20px;border-radius:10px;font-weight:bold;cursor:pointer}
+main{width:min(1200px,92%);margin:20px auto 80px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:25px 0}
+.chip{background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:10px 15px;border-radius:30px;cursor:pointer}
+.chip.active,.chip:hover{background:var(--accent);color:white}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:35px 0 18px}
+.section-title h2{font-size:22px;margin:0}
+.section-title small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:15px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:21px;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:var(--accent);background:var(--panel2)}
+.card .emoji{font-size:27px}
+.card h3{margin:15px 0 8px;font-size:17px}
+.card p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.tag{display:inline-block;margin-top:15px;color:#b5a5ff;font-size:11px}
+.modal{position:fixed;inset:0;background:#000b;z-index:10;display:none;align-items:center;justify-content:center;padding:15px}
 .modal.open{display:flex}
-.dialog{width:100%;max-width:620px;max-height:90vh;overflow:auto;background:var(--card);border-radius:20px;color:var(--text)}
-.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line)}
-.modal-head h2{font-size:19px;margin:0}
-.close{border:0;background:none;color:var(--muted);font-size:27px}
-.body{padding:22px}
-.field{margin-bottom:15px}
-.field label{display:block;font-size:13px;font-weight:bold;margin-bottom:7px}
-.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
-.field textarea{min-height:130px;resize:vertical}
-.action{background:var(--accent);color:white;border:0;padding:11px 16px;border-radius:10px;font-weight:bold}
-.result{background:var(--soft);padding:14px;border-radius:10px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.empty{padding:25px;color:var(--muted);text-align:center;grid-column:1/-1}
-@media(max-width:800px){
- .layout{grid-template-columns:1fr}
- .categories{display:flex;overflow:auto}
- .cat{white-space:nowrap}
- .sidebar h3{display:none}
- .grid{grid-template-columns:repeat(2,1fr)}
+.dialog{width:min(650px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:25px}
+.dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.dialog-head h2{margin:0}
+.close{background:var(--panel2);border:0;color:white;border-radius:9px;padding:9px 13px;cursor:pointer}
+.field{margin:16px 0}
+.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:8px}
+textarea,input[type=text],input[type=number],input[type=color],select{
+width:100%;background:#0b1220;border:1px solid var(--border);border-radius:10px;color:white;padding:13px;font:inherit;outline:none
 }
-@media(max-width:480px){
- main{padding:38px 15px}
- .grid{gap:9px}
- .tool{padding:13px;min-height:145px}
- .tool small{font-size:11px}
- h1{letter-spacing:-2px}
-}
+textarea{min-height:145px;resize:vertical}
+input[type=color]{height:48px;padding:5px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.secondary{background:var(--panel2);border:1px solid var(--border);color:white;padding:12px 17px;border-radius:10px;cursor:pointer}
+.result{background:#0b1220;border:1px solid var(--border);border-radius:10px;padding:15px;margin-top:15px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:45px}
+.hint{color:var(--muted);font-size:12px;margin-top:10px}
+footer{text-align:center;padding:30px;color:var(--muted);border-top:1px solid var(--border);font-size:13px}
+.hidden{display:none!important}
 </style>
 </head>
 <body>
 <header>
- <div class="nav">
-  <div class="logo"><i>T</i>TOOL<span>FORGE</span></div>
-  <div>
-   <button id="favorites">♡ Favoriten</button>
-   <button id="theme">☾</button>
-  </div>
- </div>
+ <div class="logo">TOOL<span>FORGE</span></div>
+ <div class="status">● 100 % kostenlos · Ohne Anmeldung</div>
 </header>
 
+<section class="hero">
+ <h1>Dein Werkzeug. <span>Deine Regeln.</span></h1>
+ <p>Nützliche Werkzeuge für deinen Alltag. Direkt im Browser.</p>
+ <div class="search">
+  <input id="search" placeholder="Welches Werkzeug suchst du?" oninput="render()">
+  <button onclick="render()">Suchen</button>
+ </div>
+</section>
+
 <main>
- <div class="tag">✦ Kleine Tools. Große Hilfe.</div>
- <h1>Alles, was du brauchst.<br><span>Direkt griffbereit.</span></h1>
- <div class="hero">
-  <p>Praktische Online-Werkzeuge für Alltag, Technik und Kreativität. Kostenlos, schnell und ohne Anmeldung.</p>
+ <div class="toolbar" id="categories">
+  <button class="chip active" onclick="setCategory('Alle',this)">Alle</button>
+  <button class="chip" onclick="setCategory('Text',this)">✍️ Text</button>
+  <button class="chip" onclick="setCategory('Entwickler',this)">💻 Entwickler</button>
+  <button class="chip" onclick="setCategory('Sicherheit',this)">🔐 Sicherheit</button>
+  <button class="chip" onclick="setCategory('Dateien',this)">📁 Dateien</button>
+  <button class="chip" onclick="setCategory('Alltag',this)">⚡ Alltag</button>
  </div>
- <input class="search" id="search" placeholder="🔎 Tool suchen ... z. B. Passwort, QR-Code, Text">
- <div class="stats">
-  <span><b>16</b> praktische Tools</span>
-  <span><b>100 %</b> kostenlos</span>
-  <span><b>0</b> Anmeldung nötig</span>
+ <div class="section-title">
+  <h2>Alle Werkzeuge</h2>
+  <small id="count"></small>
  </div>
-
- <div class="section"><h2 id="heading">Alle Tools</h2><span id="count"></span></div>
- <div class="layout">
-  <aside class="sidebar">
-   <h3>Kategorien</h3>
-   <div class="categories" id="categories"></div>
-  </aside>
-  <section class="grid" id="grid"></section>
- </div>
+ <div class="grid" id="grid"></div>
 </main>
-<footer>© <span id="year"></span> TOOLFORGE · Einfach. Nützlich. Kostenlos.</footer>
 
-<div class="modal" id="modal">
+<div class="modal" id="modal" onclick="if(event.target===this)closeTool()">
  <div class="dialog">
-  <div class="modal-head">
-   <h2 id="toolTitle">Tool</h2>
-   <button class="close" id="close">×</button>
+  <div class="dialog-head">
+   <h2 id="toolTitle">Werkzeug</h2>
+   <button class="close" onclick="closeTool()">✕</button>
   </div>
-  <div class="body" id="toolBody"></div>
+  <div id="toolBody"></div>
  </div>
 </div>
 
+<footer>TOOLFORGE · Kostenlos. Einfach. Direkt im Browser.</footer>
+
 <script>
 const tools=[
- ['counter','Zeichenzähler','Zeichen, Wörter und Sätze zählen.','🔤','Text'],
- ['case','Text umwandeln','Groß- und Kleinschreibung ändern.','Aa','Text'],
- ['lorem','Lorem Ipsum','Platzhaltertext erstellen.','¶','Text'],
- ['json','JSON Formatierer','JSON prüfen und formatieren.','{ }','Entwicklung'],
- ['base64','Base64 Konverter','Text codieren und decodieren.','⇄','Entwicklung'],
- ['url','URL Encoder','URL-Zeichen umwandeln.','🔗','Internet'],
- ['password','Passwort Generator','Zufällige Passwörter erstellen.','🔐','Sicherheit'],
- ['strength','Passwort Check','Passwortstärke einschätzen.','🛡️','Sicherheit'],
- ['calculator','Taschenrechner','Rechnungen lösen.','＋','Alltag'],
- ['units','Einheiten Rechner','Längen, Gewicht und Temperatur.','📐','Alltag'],
- ['color','Farb Konverter','HEX und RGB umrechnen.','🎨','Kreativ'],
- ['palette','Farbpalette','Zufällige Farben erzeugen.','🖌️','Kreativ'],
- ['qr','QR Code Generator','QR-Code aus Text oder URL.','▦','Internet'],
- ['todo','To-do Liste','Aufgaben verwalten.','✓','Produktivität'],
- ['notes','Notizen','Notizen lokal speichern.','📝','Produktivität'],
- ['timer','Timer','Countdown starten.','⏱️','Produktivität']
+{id:'counter',name:'Text-Zähler',desc:'Zeichen, Wörter und Sätze zählen.',emoji:'🔢',cat:'Text'},
+{id:'case',name:'Groß- und Kleinschreibung',desc:'Texte blitzschnell umwandeln.',emoji:'🔠',cat:'Text'},
+{id:'duplicates',name:'Doppelte Zeilen entfernen',desc:'Bereinige Listen automatisch.',emoji:'🧹',cat:'Text'},
+{id:'sort',name:'Zeilen sortieren',desc:'Listen alphabetisch ordnen.',emoji:'📋',cat:'Text'},
+{id:'reverse',name:'Text umdrehen',desc:'Drehe Wörter oder ganze Texte um.',emoji:'🔄',cat:'Text'},
+{id:'json',name:'JSON-Formatierer',desc:'JSON lesbar formatieren und prüfen.',emoji:'{}',cat:'Entwickler'},
+{id:'base64',name:'Base64-Konverter',desc:'Text in Base64 umwandeln und zurück.',emoji:'🔣',cat:'Entwickler'},
+{id:'url',name:'URL-Encoder',desc:'Texte für URLs codieren und decodieren.',emoji:'🔗',cat:'Entwickler'},
+{id:'uuid',name:'UUID-Generator',desc:'Erstelle eindeutige IDs.',emoji:'🆔',cat:'Entwickler'},
+{id:'timestamp',name:'Zeitstempel',desc:'Unix-Zeitstempel in Datum umwandeln.',emoji:'🕒',cat:'Entwickler'},
+{id:'password',name:'Passwort-Generator',desc:'Erstelle starke Zufallspasswörter.',emoji:'🔐',cat:'Sicherheit'},
+{id:'strength',name:'Passwort-Check',desc:'Prüfe die Stärke eines Passworts lokal.',emoji:'🛡️',cat:'Sicherheit'},
+{id:'hash',name:'SHA-256 Generator',desc:'Berechne einen SHA-256-Hash.',emoji:'#️⃣',cat:'Sicherheit'},
+{id:'image',name:'Bild-Kompressor',desc:'Bilder direkt im Browser verkleinern.',emoji:'🖼️',cat:'Dateien'},
+{id:'dimensions',name:'Bild-Informationen',desc:'Größe und Format eines Bildes anzeigen.',emoji:'📐',cat:'Dateien'},
+{id:'downloadtext',name:'Text als Datei speichern',desc:'Erstelle eine TXT-Datei aus deinem Text.',emoji:'💾',cat:'Dateien'},
+{id:'calculator',name:'Taschenrechner',desc:'Rechne direkt im Browser.',emoji:'🧮',cat:'Alltag'},
+{id:'percentage',name:'Prozent-Rechner',desc:'Prozente schnell berechnen.',emoji:'％',cat:'Alltag'},
+{id:'age',name:'Alters-Rechner',desc:'Berechne dein Alter in Jahren.',emoji:'🎂',cat:'Alltag'},
+{id:'color',name:'Farb-Konverter',desc:'HEX- und RGB-Farben umwandeln.',emoji:'🎨',cat:'Alltag'}
 ];
-const cats=['Alle','Text','Entwicklung','Sicherheit','Internet','Alltag','Kreativ','Produktivität'];
-let active='Alle',onlyFav=false;
-let favs=JSON.parse(localStorage.getItem('tf-favs')||'[]');
-const $=id=>document.getElementById(id);
-$('year').textContent=new Date().getFullYear();
 
+let category='Alle';
+function setCategory(c,el){
+ category=c;
+ document.querySelectorAll('.chip').forEach(x=>x.classList.remove('active'));
+ el.classList.add('active');render();
+}
 function render(){
- $('categories').innerHTML=cats.map(c=>`<button class="cat ${active===c?'active':''}" data-cat="${c}">${c}</button>`).join('');
- document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{active=b.dataset.cat;onlyFav=false;render()});
- let q=$('search').value.toLowerCase();
- let list=tools.filter(t=>(active==='Alle'||t[4]===active)&&(!onlyFav||favs.includes(t[0]))&&(t[1]+' '+t[2]+' '+t[4]).toLowerCase().includes(q));
- $('heading').textContent=onlyFav?'Deine Favoriten':active==='Alle'?'Alle Tools':active;
- $('count').textContent=list.length+' Tools';
- $('grid').innerHTML=list.length?list.map(t=>`
- <button class="tool" data-open="${t[0]}">
-  <button class="star" data-star="${t[0]}">${favs.includes(t[0])?'★':'☆'}</button>
-  <div class="tool-icon">${t[3]}</div>
-  <strong>${t[1]}</strong><small>${t[2]}</small>
- </button>`).join(''):'<div class="empty">Keine Tools gefunden.</div>';
- document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openTool(b.dataset.open));
- document.querySelectorAll('[data-star]').forEach(b=>b.onclick=e=>{
-  e.stopPropagation();
-  let id=b.dataset.star;
-  favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
-  localStorage.setItem('tf-favs',JSON.stringify(favs));render();
- });
-}
-$('search').oninput=()=>{onlyFav=false;render()};
-$('favorites').onclick=()=>{onlyFav=!onlyFav;render()};
-$('theme').onclick=()=>{
- let dark=document.documentElement.dataset.theme!=='dark';
- document.documentElement.dataset.theme=dark?'dark':'light';
- localStorage.setItem('tf-theme',dark?'dark':'light');
- $('theme').textContent=dark?'☀':'☾';
-};
-if(localStorage.getItem('tf-theme')==='dark'){
- document.documentElement.dataset.theme='dark';$('theme').textContent='☀';
-}
-render();
-
-function showResult(text){$('out').textContent=text}
-function field(label,id,placeholder='',type='text',value=''){
- return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" placeholder="${placeholder}" value="${value}"></div>`;
-}
-function area(label,id){
- return `<div class="field"><label>${label}</label><textarea id="${id}" placeholder="Hier Text eingeben ..."></textarea></div>`;
+ const q=document.getElementById('search').value.toLowerCase();
+ const filtered=tools.filter(t=>(category==='Alle'||t.cat===category)&&
+ (t.name+' '+t.desc+' '+t.cat).toLowerCase().includes(q));
+ document.getElementById('count').textContent=filtered.length+' Werkzeuge';
+ document.getElementById('grid').innerHTML=filtered.map(t=>`
+ <div class="card" onclick="openTool('${t.id}')">
+ <div class="emoji">${t.emoji}</div><h3>${t.name}</h3>
+ <p>${t.desc}</p><span class="tag">${t.cat.toUpperCase()} →</span></div>`).join('');
 }
 function openTool(id){
- let t=tools.find(x=>x[0]===id);
- $('toolTitle').textContent=t[1];
- let b='';
+ const t=tools.find(x=>x.id===id);
+ document.getElementById('toolTitle').textContent=t.name;
+ document.getElementById('toolBody').innerHTML=toolUI(id);
+ document.getElementById('modal').classList.add('open');
+}
+function closeTool(){document.getElementById('modal').classList.remove('open')}
+function field(label,id,placeholder='',type='text'){
+ return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" placeholder="${placeholder}"></div>`;
+}
+function area(label,id,placeholder='Text hier eingeben...'){
+ return `<div class="field"><label>${label}</label><textarea id="${id}" placeholder="${placeholder}"></textarea></div>`;
+}
+function buttons(html){return `<div class="actions">${html}</div>`}
+function result(){return '<div class="result" id="result">Dein Ergebnis erscheint hier.</div>'}
+function toolUI(id){
  switch(id){
- case'counter':
- b=area('Dein Text','txt')+'<div class="result" id="out">0 Zeichen · 0 Wörter · 0 Sätze</div>';break;
- case'case':
- b=area('Dein Text','txt')+'<div class="actions"><button class="action" id="upper">GROSS</button><button class="secondary" id="lower">klein</button><button class="secondary" id="titlecase">Titel</button></div><div class="result" id="out"></div>';break;
- case'lorem':
- b=field('Anzahl Wörter','num','','number','100')+'<button class="action" id="go">Erstellen</button><div class="result" id="out"></div>';break;
- case'json':
- b=area('JSON eingeben','txt')+'<button class="action" id="go">Formatieren</button><div class="result" id="out"></div>';break;
- case'base64':
- case'url':
- b=area('Text eingeben','txt')+'<div class="actions"><button class="action" id="enc">Codieren</button><button class="secondary" id="dec">Decodieren</button></div><div class="result" id="out"></div>';break;
- case'password':
- b=field('Passwortlänge','len','','number','20')+'<div class="field"><label><input type="checkbox" id="nums" checked> Zahlen</label><label><input type="checkbox" id="symbols" checked> Sonderzeichen</label></div><button class="action" id="go">Generieren</button><div class="result" id="out"></div>';break;
- case'strength':
- b=field('Passwort eingeben','pw','','password')+'<div class="result" id="out">Passwort eingeben.</div>';break;
- case'calculator':
- b=field('Rechnung','expr','z. B. (25 + 5) * 3')+'<button class="action" id="go">Berechnen</button><div class="result" id="out"></div>';break;
- case'units':
- b=`<div class="field"><label>Wert</label><input id="val" type="number" value="1"></div><div class="field"><label>Umrechnung</label><select id="kind"><option value="km-mi">Kilometer → Meilen</option><option value="mi-km">Meilen → Kilometer</option><option value="kg-lb">Kilogramm → Pfund</option><option value="lb-kg">Pfund → Kilogramm</option><option value="cm-in">Zentimeter → Zoll</option><option value="c-f">Celsius → Fahrenheit</option><option value="f-c">Fahrenheit → Celsius</option></select></div><button class="action" id="go">Umrechnen</button><div class="result" id="out"></div>`;break;
- case'color':
- b=field('HEX oder RGB','col','#ff6b3d')+'<button class="action" id="go">Umwandeln</button><div class="result" id="out"></div>';break;
- case'palette':
- b='<button class="action" id="go">Neue Palette</button><div id="out" class="result"></div>';break;
- case'qr':
- b=field('Text oder URL','qrtext','https://example.com')+'<button class="action" id="go">QR-Code erstellen</button><div id="out" class="result"></div>';break;
- case'todo':
- b=field('Neue Aufgabe','task','Was möchtest du erledigen?')+'<button class="action" id="add">Hinzufügen</button><div id="out" class="result"></div>';break;
- case'notes':
- b=area('Deine Notizen','note')+'<p id="saved">Automatisches Speichern aktiviert.</p>';break;
- case'timer':
- b=field('Minuten','mins','','number','5')+'<div class="actions"><button class="action" id="start">Start</button><button class="secondary" id="reset">Reset</button></div><div id="out" class="result">05:00</div>';break;
- }
- $('toolBody').innerHTML=b;
- $('modal').classList.add('open');
- wire(id);
-}
-function wire(id){
- const v=x=>$(x).value;
- if(id==='counter')$('txt').oninput=()=>{
-  let s=v('txt');
-  showResult(s.length+' Zeichen · '+(s.trim()?s.trim().split(/\s+/).length:0)+' Wörter · '+(s.match(/[.!?]+/g)||[]).length+' Satzzeichen');
- };
- if(id==='case'){
-  $('upper').onclick=()=>showResult(v('txt').toUpperCase());
-  $('lower').onclick=()=>showResult(v('txt').toLowerCase());
-  $('titlecase').onclick=()=>showResult(v('txt').toLowerCase().replace(/\b\p{L}/gu,x=>x.toUpperCase()));
- }
- if(id==='lorem')$('go').onclick=()=>{
-  let n=Math.max(1,Math.min(2000,Number(v('num'))||100));
-  let words='lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua'.split(' ');
-  showResult(Array.from({length:n},(_,i)=>words[i%words.length]).join(' ')+'.');
- };
- if(id==='json')$('go').onclick=()=>{
-  try{showResult(JSON.stringify(JSON.parse(v('txt')),null,2))}
-  catch(e){showResult('Ungültiges JSON: '+e.message)}
- };
- if(id==='base64'){
-  $('enc').onclick=()=>{try{showResult(btoa(unescape(encodeURIComponent(v('txt')))))}catch(e){showResult('Fehler')}};
-  $('dec').onclick=()=>{try{showResult(decodeURIComponent(escape(atob(v('txt')))))}catch(e){showResult('Ungültige Base64-Eingabe')}};
- }
- if(id==='url'){
-  $('enc').onclick=()=>showResult(encodeURIComponent(v('txt')));
-  $('dec').onclick=()=>{try{showResult(decodeURIComponent(v('txt')))}catch(e){showResult('Ungültige Eingabe')}};
- }
- if(id==='password')$('go').onclick=()=>{
-  let chars='abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ';
-  if($('nums').checked)chars+='23456789';
-  if($('symbols').checked)chars+='!@#$%&*+-_?';
-  let n=Math.max(6,Math.min(128,Number(v('len'))||20));
-  let a=new Uint32Array(n);crypto.getRandomValues(a);
-  showResult(Array.from(a,x=>chars[x%chars.length]).join(''));
- };
- if(id==='strength')$('pw').oninput=()=>{
-  let p=v('pw'),s=[p.length>=12,/[a-z]/.test(p)&&/[A-Z]/.test(p),/\d/.test(p),/[^A-Za-z0-9]/.test(p)].filter(Boolean).length;
-  showResult(!p?'Passwort eingeben.':['Sehr schwach','Schwach','Mittel','Gut','Stark'][s]+' · '+s+'/4 Kriterien erfüllt');
- };
- if(id==='calculator')$('go').onclick=()=>{
-  let s=v('expr');
-  if(!/^[\d\s.+\-*/()%]+$/.test(s)){showResult('Nur Zahlen und Rechenzeichen erlaubt.');return}
-  try{let r=Function('"use strict";return ('+s+')')();showResult(Number.isFinite(r)?String(r):'Ungültiges Ergebnis')}
-  catch(e){showResult('Rechnung nicht möglich')}
- };
- if(id==='units')$('go').onclick=()=>{
-  let x=Number(v('val')),k=v('kind');
-  let f={'km-mi':x=>x*.621371,'mi-km':x=>x/.621371,'kg-lb':x=>x*2.20462,'lb-kg':x=>x/2.20462,'cm-in':x=>x/2.54,'c-f':x=>x*9/5+32,'f-c':x=>(x-32)*5/9}[k];
-  showResult(f(x).toLocaleString('de-DE',{maximumFractionDigits:4}));
- };
- if(id==='color')$('go').onclick=()=>{
-  let s=v('col').trim().replace('#',''),r,g,b;
-  if(/^[0-9a-f]{6}$/i.test(s)){r=parseInt(s.slice(0,2),16);g=parseInt(s.slice(2,4),16);b=parseInt(s.slice(4,6),16)}
-  else{let m=v('col').match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/i);if(!m){showResult('HEX oder rgb(r, g, b) eingeben.');return}[,r,g,b]=m.map(Number)}
-  showResult('HEX: #'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('')+'\nRGB: rgb('+r+', '+g+', '+b+')');
- };
- if(id==='palette')$('go').onclick=()=>{
-  let colors=Array.from({length:5},()=> '#'+Math.floor(Math.random()*16777215).toString(16).padStart(6,'0'));
-  $('out').innerHTML=colors.map(c=>`<button class="secondary" data-color="${c}" style="background:${c};color:white;margin:4px">${c}</button>`).join('');
-  document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.dataset.color));
- };
- if(id==='qr')$('go').onclick=()=>{
-  let q=v('qrtext').trim();
-  if(!q){showResult('Bitte Text oder URL eingeben.');return}
-  $('out').innerHTML=`<img alt="QR-Code" style="display:block;margin:auto;max-width:220px;background:white;padding:8px" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(q)}">`;
- };
- if(id==='todo'){
-  let items=JSON.parse(localStorage.getItem('tf-todos')||'[]');
-  function draw(){
-   $('out').innerHTML=items.map((x,i)=>`<div style="display:flex;gap:8px;margin:8px 0"><input type="checkbox" data-done="${i}" ${x.done?'checked':''}><span style="flex:1;${x.done?'text-decoration:line-through':''}">${x.text.replace(/[&<>"]/g,'')}</span><button data-del="${i}">×</button></div>`).join('')||'Noch keine Aufgaben.';
-   document.querySelectorAll('[data-done]').forEach(b=>b.onchange=()=>{items[+b.dataset.done].done=b.checked;save()});
-   document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{items.splice(+b.dataset.del,1);save()});
-  }
-  function save(){localStorage.setItem('tf-todos',JSON.stringify(items));draw()}
-  $('add').onclick=()=>{let s=v('task').trim();if(s){items.push({text:s,done:false});$('task').value='';save()}};
-  draw();
- }
- if(id==='notes'){
-  $('note').value=localStorage.getItem('tf-notes')||'';
-  $('note').oninput=()=>{localStorage.setItem('tf-notes',$('note').value);$('saved').textContent='Gespeichert.'};
- }
- if(id==='timer'){
-  let left=300,interval=null;
-  function draw(){$('out').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0')}
-  $('start').onclick=()=>{
-   if(interval)return;
-   left=Math.max(1,Number(v('mins'))||5)*60;draw();
-   interval=setInterval(()=>{left--;draw();if(left<=0){clearInterval(interval);interval=null;alert('Timer abgelaufen!')}},1000);
-  };
-  $('reset').onclick=()=>{clearInterval(interval);interval=null;left=Math.max(1,Number(v('mins'))||5)*60;draw()};
-  draw();
+ case 'counter':return area('Dein Text','a')+result()+buttons('<button class="primary" onclick="countText()">Analysieren</button>');
+ case 'case':return area('Dein Text','a')+buttons('<button class="primary" onclick="convertCase(1)">GROSS</button><button class="secondary" onclick="convertCase(2)">klein</button><button class="secondary" onclick="convertCase(3)">Jeden Anfang Groß</button>')+result();
+ case 'duplicates':return area('Eine Zeile pro Eintrag','a')+buttons('<button class="primary" onclick="duplicates()">Duplikate entfernen</button>')+result();
+ case 'sort':return area('Deine Liste','a')+buttons('<button class="primary" onclick="sortLines()">A–Z sortieren</button><button class="secondary" onclick="sortLines(true)">Z–A sortieren</button>')+result();
+ case 'reverse':return area('Dein Text','a')+buttons('<button class="primary" onclick="showResult([...document.getElementById(\'a\').value].reverse().join(\'\'))">Umdrehen</button>')+result();
+ case 'json':return area('JSON eingeben','a','{"name":"Max","alter":20}')+buttons('<button class="primary" onclick="formatJSON()">JSON formatieren</button>')+result();
+ case 'base64':return area('Text eingeben','a')+buttons('<button class="primary" onclick="base64(true)">Zu Base64</button><button class="secondary" onclick="base64(false)">Von Base64</button>')+result();
+ case 'url':return area('Text oder URL','a')+buttons('<button class="primary" onclick="urlConvert(true)">Codieren</button><button class="secondary" onclick="urlConvert(false)">Decodieren</button>')+result();
+ case 'uuid':return '<p>Erstelle eine neue zufällige UUID.</p>'+buttons('<button class="primary" onclick="showResult(crypto.randomUUID())">UUID erstellen</button>')+result();
+ case 'timestamp':return field('Unix-Zeitstempel (Sekunden)','a','z. B. 1760000000')+buttons('<button class="primary" onclick="timestampConvert()">Umwandeln</button><button class="secondary" onclick="showResult(Math.floor(Date.now()/1000))">Jetzt anzeigen</button>')+result();
+ case 'password':return field('Passwortlänge','length','24','number')+`<div class="field"><label><input id="symbols" type="checkbox" checked> Sonderzeichen verwenden</label></div>`+buttons('<button class="primary" onclick="generatePassword()">Passwort erstellen</button>')+result();
+ case 'strength':return field('Passwort','a','Passwort eingeben')+buttons('<button class="primary" onclick="checkStrength()">Prüfen</button>')+result()+'<p class="hint">Die Prüfung erfolgt nur lokal in deinem Browser.</p>';
+ case 'hash':return area('Text eingeben','a')+buttons('<button class="primary" onclick="makeHash()">SHA-256 berechnen</button>')+result();
+ case 'image':return `<div class="field"><label>Bild auswählen</label><input id="file" type="file" accept="image/*"></div>${field('Qualität (0.1 bis 1)','quality','0.8','number')}${buttons('<button class="primary" onclick="compressImage()">Bild komprimieren</button>')}<div id="result"></div>`;
+ case 'dimensions':return `<div class="field"><label>Bild auswählen</label><input id="file" type="file" accept="image/*"></div>${buttons('<button class="primary" onclick="imageInfo()">Informationen anzeigen</button>')}${result()}`;
+ case 'downloadtext':return area('Text für deine Datei','a')+field('Dateiname','filename','text.txt')+buttons('<button class="primary" onclick="downloadText()">Datei speichern</button>')+result();
+ case 'calculator':return field('Rechnung','a','z. B. (25+10)*2')+buttons('<button class="primary" onclick="calculate()">Berechnen</button>')+result()+'<p class="hint">Erlaubt: Zahlen, +, -, *, /, %, Klammern und Dezimalzahlen.</p>';
+ case 'percentage':return field('Grundwert','a','100','number')+field('Prozent','b','20','number')+buttons('<button class="primary" onclick="percentage()">Berechnen</button>')+result();
+ case 'age':return `<div class="field"><label>Geburtsdatum</label><input id="a" type="date"></div>`+buttons('<button class="primary" onclick="age()">Alter berechnen</button>')+result();
+ case 'color':return `<div class="field"><label>Farbe auswählen</label><input id="color" type="color" value="#7c5cff"></div>`+buttons('<button class="primary" onclick="colorConvert()">Umwandeln</button>')+result();
  }
 }
-$('close').onclick=()=>$('modal').classList.remove('open');
-$('modal').onclick=e=>{if(e.target.id==='modal')$('modal').classList.remove('open')};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').classList.remove('open')});
+function val(id){return document.getElementById(id).value}
+function showResult(x){document.getElementById('result').textContent=String(x)}
+function countText(){
+ const s=val('a');const words=s.trim()?s.trim().split(/\s+/).length:0;
+ showResult(`Zeichen: ${s.length}\nZeichen ohne Leerzeichen: ${s.replace(/\s/g,'').length}\nWörter: ${words}\nSätze: ${(s.match(/[.!?]+/g)||[]).length}\nAbsätze: ${s.trim()?s.split(/\n\s*\n/).length:0}`);
+}
+function convertCase(n){
+ const s=val('a');let out=s;
+ if(n===1)out=s.toUpperCase();
+ if(n===2)out=s.toLowerCase();
+ if(n===3)out=s.toLowerCase().replace(/\b\p{L}/gu,c=>c.toUpperCase());
+ showResult(out);
+}
+function duplicates(){showResult([...new Set(val('a').split(/\r?\n/))].join('\n'))}
+function sortLines(reverse=false){
+ let a=val('a').split(/\r?\n/).sort((x,y)=>x.localeCompare(y,'de'));
+ if(reverse)a.reverse();showResult(a.join('\n'));
+}
+function formatJSON(){try{showResult(JSON.stringify(JSON.parse(val('a')),null,2))}catch(e){showResult('Ungültiges JSON: '+e.message)}}
+function base64(encode){
+ try{showResult(encode?btoa(unescape(encodeURIComponent(val('a')))):decodeURIComponent(escape(atob(val('a').trim()))))}
+ catch(e){showResult('Fehler: Eingabe konnte nicht umgewandelt werden.')}}
+function urlConvert(encode){try{showResult(encode?encodeURIComponent(val('a')):decodeURIComponent(val('a')))}catch(e){showResult('Ungültige Eingabe.')}}
+function timestampConvert(){
+ const n=Number(val('a'));if(!Number.isFinite(n)){showResult('Bitte eine gültige Zahl eingeben.');return}
+ const d=new Date(n*1000);showResult(isNaN(d)?'Ungültiger Zeitstempel':d.toLocaleString('de-DE'));
+}
+function generatePassword(){
+ let n=Math.max(4,Math.min(128,Number(val('length'))||24));
+ let chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*+-_';
+ if(!document.getElementById('symbols').checked)chars=chars.replace('!@#$%&*+-_','');
+ const bytes=crypto.getRandomValues(new Uint32Array(n));
+ showResult(Array.from(bytes,x=>chars[x%chars.length]).join(''));
+}
+function checkStrength(){
+ const s=val('a');let score=0;
+ if(s.length>=8)score++;if(s.length>=12)score++;
+ if(/[a-z]/.test(s)&&/[A-Z]/.test(s))score++;
+ if(/\d/.test(s))score++;if(/[^A-Za-z0-9]/.test(s))score++;
+ showResult(!s?'Bitte ein Passwort eingeben.':`Stärke: ${['Sehr schwach','Schwach','Mittel','Gut','Stark','Sehr stark'][score]}\nLänge: ${s.length} Zeichen\nTipp: Verwende lange, einzigartige Passwörter.`);
+}
+async function makeHash(){
+ const data=new TextEncoder().encode(val('a'));
+ const hash=await crypto.subtle.digest('SHA-256',data);
+ showResult([...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,'0')).join(''));
+}
+function downloadText(){
+ const blob=new Blob([val('a')],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download=val('filename').trim()||'text.txt';a.click();URL.revokeObjectURL(a.href);
+ showResult('Datei wurde erstellt.');
+}
+function calculate(){
+ const s=val('a').trim();
+ if(!/^[\d+\-*/%().\s]+$/.test(s)){showResult('Ungültige Zeichen in der Rechnung.');return}
+ try{const n=Function('"use strict";return ('+s+')')();showResult(Number.isFinite(n)?n:'Ungültiges Ergebnis')}
+ catch(e){showResult('Rechnung konnte nicht verarbeitet werden.')}
+}
+function percentage(){const a=Number(val('a')),b=Number(val('b'));showResult(Number.isFinite(a*b/100)?a*b/100:'Ungültige Zahlen')}
+function age(){
+ const d=new Date(val('a')),now=new Date();
+ if(!val('a')||isNaN(d)||d>now){showResult('Bitte ein gültiges Geburtsdatum eingeben.');return}
+ let years=now.getFullYear()-d.getFullYear();
+ if(now.getMonth()<d.getMonth()||(now.getMonth()===d.getMonth()&&now.getDate()<d.getDate()))years--;
+ showResult('Du bist '+years+' Jahre alt.');
+}
+function colorConvert(){
+ const h=val('color');const n=parseInt(h.slice(1),16);
+ showResult(`${h.toUpperCase()}\nRGB(${n>>16}, ${(n>>8)&255}, ${n&255})`);
+}
+function getImage(){
+ return new Promise((resolve,reject)=>{
+ const f=document.getElementById('file').files[0];
+ if(!f)return reject('Bitte zuerst ein Bild auswählen.');
+ const img=new Image(),url=URL.createObjectURL(f);
+ img.onload=()=>resolve({img,url,file:f});img.onerror=()=>reject('Bild konnte nicht geladen werden.');
+ img.src=url;
+ });
+}
+async function imageInfo(){
+ try{const {img,file}=await getImage();showResult(`Dateiname: ${file.name}\nFormat: ${file.type}\nDateigröße: ${(file.size/1024).toFixed(1)} KB\nBreite: ${img.width}px\nHöhe: ${img.height}px`)}
+ catch(e){showResult(e)}
+}
+async function compressImage(){
+ try{
+ const {img,file,url}=await getImage();
+ const q=Math.max(.1,Math.min(1,Number(val('quality'))||.8));
+ const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
+ canvas.getContext('2d').drawImage(img,0,0);
+ canvas.toBlob(blob=>{
+ if(!blob){showResult('Komprimierung fehlgeschlagen.');return}
+ const link=document.createElement('a');link.href=URL.createObjectURL(blob);
+ link.download='komprimiert-'+file.name.replace(/\.[^.]+$/,'')+'.jpg';link.click();
+ document.getElementById('result').textContent=`Vorher: ${(file.size/1024).toFixed(1)} KB\nNachher: ${(blob.size/1024).toFixed(1)} KB\nBild wurde heruntergeladen.`;
+ URL.revokeObjectURL(url);
+ },'image/jpeg',q);
+ }catch(e){document.getElementById('result').textContent=e}
+}
+render();
 </script>
 </body>
 </html>
